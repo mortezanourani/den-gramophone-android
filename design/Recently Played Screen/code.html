@@ -1,0 +1,892 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recently Played — Gramophone</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'accent': '#1A73E8',
+        'brand-chromium': '#1A73E8',
+        'success': '#2D6A4F',
+        'light-primary': '#005BBF',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#1A73E8',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#475E8C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#B2C9FE',
+        'light-on-secondary-container': '#3D5481',
+        'light-tertiary': '#9E4300',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#C55500',
+        'light-on-tertiary-container': '#0E0200',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9FF',
+        'light-on-background': '#191C23',
+        'light-surface': '#F9F9FF',
+        'light-surface-dim': '#D8D9E3',
+        'light-surface-bright': '#F9F9FF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F3FD',
+        'light-surface-container': '#ECEDF7',
+        'light-surface-container-high': '#E6E8F2',
+        'light-surface-container-highest': '#E0E2EC',
+        'light-on-surface': '#191C23',
+        'light-surface-variant': '#DEE2F2',
+        'light-on-surface-variant': '#414754',
+        'light-outline': '#727785',
+        'light-outline-variant': '#C1C6D6',
+        'light-inverse-surface': '#2D3038',
+        'light-inverse-on-surface': '#EFF0FA',
+        'light-inverse-primary': '#ADC7FF',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#ADC7FF',
+        'dark-on-primary': '#002E68',
+        'dark-primary-container': '#1A73E8',
+        'dark-on-primary-container': '#FFFFFF',
+        'dark-secondary': '#AFC7FB',
+        'dark-on-secondary': '#15305B',
+        'dark-secondary-container': '#2E4673',
+        'dark-on-secondary-container': '#9EB5E8',
+        'dark-tertiary': '#FFB691',
+        'dark-on-tertiary': '#552100',
+        'dark-tertiary-container': '#C55500',
+        'dark-on-tertiary-container': '#0E0200',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690004',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#10131A',
+        'dark-on-background': '#E0E2EC',
+        'dark-surface': '#10131A',
+        'dark-surface-dim': '#10131A',
+        'dark-surface-bright': '#363941',
+        'dark-surface-container-lowest': '#0B0E15',
+        'dark-surface-container-low': '#191C23',
+        'dark-surface-container': '#1D2027',
+        'dark-surface-container-high': '#272A31',
+        'dark-surface-container-highest': '#32353C',
+        'dark-on-surface': '#E0E2EC',
+        'dark-surface-variant': '#414754',
+        'dark-on-surface-variant': '#C1C6D6',
+        'dark-outline': '#8B909F',
+        'dark-outline-variant': '#414754',
+        'dark-inverse-surface': '#E0E2EC',
+        'dark-inverse-on-surface': '#2D3038',
+        'dark-inverse-primary': '#005BC0',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '12px',
+        'DEFAULT': '24px',
+        'md': '9999px',
+        'lg': '24px',
+        'xl': '9999px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Ubuntu"', 'sans-serif'],
+        'headline': ['"Ubuntu"', 'sans-serif'],
+        'title': ['"Ubuntu"', 'sans-serif'],
+        'body': ['"Ubuntu"', 'sans-serif'],
+        'label': ['"Ubuntu"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0.15px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.5px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'tonearm-engage': '320ms',
+        'surface-enter': '280ms',
+        'surface-exit': '180ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'tonearm-engage': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'tonearm-engage': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .active-pill-backdrop {
+      background: linear-gradient(to left, #FFFFFF 18%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0.45) 72%, rgba(255,255,255,0) 90%);
+      filter: drop-shadow(8px 4px 14px rgba(25,28,35,0.12));
+    }
+    .dark .active-pill-backdrop {
+      background: linear-gradient(to left, #1D2027 18%, rgba(29,32,39,0.88) 50%, rgba(29,32,39,0.45) 72%, rgba(29,32,39,0) 90%);
+      filter: drop-shadow(8px 4px 14px rgba(0,0,0,0.36));
+    }
+  </style>
+  <script>
+    (function () {
+      function syncTheme() {
+        try {
+          var t = localStorage.getItem("gramophone_theme") || "light";
+          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.classList.toggle("dark", t === "dark" || (t === "system" && prefersDark));
+        } catch (e) {}
+      }
+      syncTheme();
+      if (window.matchMedia) {
+        var mq = window.matchMedia("(prefers-color-scheme: dark)");
+        if (mq.addEventListener) mq.addEventListener("change", syncTheme);
+      }
+      window.addEventListener("storage", function (e) {
+        if (e.key === "gramophone_theme") syncTheme();
+      });
+    })();
+  </script>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased transition-colors duration-200">
+  <div class="min-h-[884px] w-full max-w-md mx-auto flex flex-col justify-between bg-light-surface dark:bg-dark-surface relative overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Header: Back Button + Recently Played Title on Left, Three-Dot Profile/Settings on Right -->
+    <header class="relative z-20 px-page-margin pt-gutter-xl pb-gutter-sm flex items-center justify-between gap-gutter-md bg-light-surface/90 dark:bg-dark-surface/90 backdrop-blur-sm">
+      <div class="flex items-center gap-gutter-sm min-w-0">
+        <a id="btn-back" href="HomeWheelSearchPill-copy-458845.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Back to home" title="Back" class="w-10 h-10 -ml-2 rounded-full text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center shrink-0 transition-colors duration-state-change hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span class="material-symbols-outlined text-2xl" aria-hidden="true">arrow_back</span>
+        </a>
+        <span data-component-id="typography-headline-md" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface tracking-tight truncate">Recently Played</span>
+      </div>
+
+      <a id="btn-profile-settings" href="../settings/Settings.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Settings" title="Settings" class="w-10 h-10 rounded-full text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center shrink-0 transition-colors duration-state-change hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+        <span class="material-symbols-outlined text-2xl" aria-hidden="true">settings</span>
+      </a>
+    </header>
+
+    <!-- Orbital Curved-Arc Wheel Stage -->
+    <main class="flex-1 relative overflow-hidden">
+      <!-- Top & Bottom Atmospheric Fade Masks -->
+      <div class="pointer-events-none absolute inset-x-0 top-0 h-24 z-10 bg-gradient-to-b from-light-surface dark:from-dark-surface via-light-surface/80 dark:via-dark-surface/80 to-transparent"></div>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-24 z-10 bg-gradient-to-t from-light-surface dark:from-dark-surface via-light-surface/80 dark:via-dark-surface/80 to-transparent"></div>
+
+      <!-- Wheel Track List (7 pills, R=460px, Δθ=15.4° matching Home Screen) -->
+      <div id="wheel-stage" tabindex="0" class="absolute inset-0 touch-none select-none focus:outline-none">
+
+        <!-- Slot 0 (Top Outer Arc, +46.2°) -->
+        <button type="button" data-slot="0" style="top: calc(50% - 332px); left: 168px; transform: translateY(-50%) rotate(46.2deg); transform-origin: 40px center;" class="wheel-item absolute flex items-center gap-gutter-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
+          <div style="opacity: 0.33;" class="w-20 h-20 rounded-full shrink-0 ring-2 ring-light-surface-container-lowest dark:ring-dark-surface-container-lowest shadow-[0_6px_16px_rgba(25,28,35,0.16)] overflow-hidden bg-light-surface-container dark:bg-dark-surface-container">
+            <img src="images/image_1.png" alt="Cedar Sessions cover" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Cedar Sessions</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Album • Julian Mercer</span>
+          </div>
+        </button>
+
+        <!-- Slot 1 (Upper Mid Arc, +30.8°) -->
+        <button type="button" data-slot="1" style="top: calc(50% - 236px); left: 91px; transform: translateY(-50%) rotate(30.8deg); transform-origin: 40px center;" class="wheel-item absolute flex items-center gap-gutter-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
+          <div style="opacity: 0.6;" class="w-20 h-20 rounded-full shrink-0 ring-2 ring-light-surface-container-lowest dark:ring-dark-surface-container-lowest shadow-[0_6px_16px_rgba(25,28,35,0.16)] overflow-hidden bg-light-surface-container dark:bg-dark-surface-container">
+            <img src="images/image_2.png" alt="Elena Rostova portrait" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Elena Rostova</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Artist • 5 albums</span>
+          </div>
+        </button>
+
+        <!-- Slot 2 (Upper Inner Arc, +15.4°) -->
+        <button type="button" data-slot="2" style="top: calc(50% - 122px); left: 43px; transform: translateY(-50%) rotate(15.4deg); transform-origin: 40px center;" class="wheel-item absolute flex items-center gap-gutter-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
+          <div style="opacity: 0.85;" class="w-20 h-20 rounded-full shrink-0 ring-2 ring-light-surface-container-lowest dark:ring-dark-surface-container-lowest shadow-[0_6px_16px_rgba(25,28,35,0.16)] overflow-hidden bg-light-surface-container dark:bg-dark-surface-container">
+            <img src="images/image_3.png" alt="Harbor Mist cover" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Harbor Mist</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Track • Soren Kjeldsen</span>
+          </div>
+        </button>
+
+        <!-- Slot 3 (Center Active Focus Pill, 0°, cover 84px centered at x=66px, white pill 307x68px anchored right) -->
+        <div id="wheel-active-pill" role="button" tabindex="0" aria-label="Open Nocturnes in Blue" style="top: 50%; left: 24px; right: 16px; transform: translateY(-50%);" class="absolute flex items-center justify-end cursor-pointer focus-visible:outline-none">
+          <div class="relative z-10 w-[84px] h-[84px] rounded-full shrink-0 ring-2 ring-light-surface-container-low dark:ring-dark-surface-container-low shadow-[0_8px_20px_rgba(25,28,35,0.20)] overflow-hidden bg-light-surface-container dark:bg-dark-surface-container">
+            <img id="active-cover" src="images/image_4.png" alt="Nocturnes in Blue cover" class="w-full h-full object-cover">
+          </div>
+
+          <div class="relative w-[307px] h-[68px] -ml-[41px] pl-[53px] pr-3 flex items-center justify-between gap-gutter-sm">
+            <div aria-hidden="true" class="active-pill-backdrop pointer-events-none absolute inset-0 rounded-full"></div>
+            <div class="relative flex flex-col min-w-0">
+              <span id="active-title" data-design-text-token="title-lg" class="font-title text-title-lg font-bold text-light-on-surface dark:text-dark-on-surface truncate">Nocturnes in Blue</span>
+              <span id="active-subtitle" data-design-text-token="body-md" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Album • Clara Vance</span>
+            </div>
+
+            <button id="btn-pill-action" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Play Nocturnes in Blue" aria-pressed="false" title="Play / Pause" class="relative w-10 h-10 rounded-full bg-light-surface-container dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface inline-flex items-center justify-center shrink-0 transition-colors duration-state-change hover:bg-light-primary-container dark:hover:bg-dark-primary-container hover:text-light-primary dark:hover:text-dark-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <span id="pill-action-icon" class="material-symbols-outlined text-xl" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Slot 4 (Lower Inner Arc, -15.4°) -->
+        <button type="button" data-slot="4" style="top: calc(50% + 122px); left: 43px; transform: translateY(-50%) rotate(-15.4deg); transform-origin: 40px center;" class="wheel-item absolute flex items-center gap-gutter-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
+          <div style="opacity: 0.85;" class="w-20 h-20 rounded-full shrink-0 ring-2 ring-light-surface-container-lowest dark:ring-dark-surface-container-lowest shadow-[0_6px_16px_rgba(25,28,35,0.16)] overflow-hidden bg-light-surface-container dark:bg-dark-surface-container">
+            <img src="images/image_5.png" alt="Clara Vance portrait" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Clara Vance</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Artist • 4 albums</span>
+          </div>
+        </button>
+
+        <!-- Slot 5 (Lower Mid Arc, -30.8°) -->
+        <button type="button" data-slot="5" style="top: calc(50% + 236px); left: 91px; transform: translateY(-50%) rotate(-30.8deg); transform-origin: 40px center;" class="wheel-item absolute flex items-center gap-gutter-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
+          <div style="opacity: 0.6;" class="w-20 h-20 rounded-full shrink-0 ring-2 ring-light-surface-container-lowest dark:ring-dark-surface-container-lowest shadow-[0_6px_16px_rgba(25,28,35,0.16)] overflow-hidden bg-light-surface-container dark:bg-dark-surface-container">
+            <img src="images/image_2.png" alt="Amber Glass cover" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Amber Glass</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Track • Elena Rostova</span>
+          </div>
+        </button>
+
+        <!-- Slot 6 (Bottom Outer Arc, -46.2°) -->
+        <button type="button" data-slot="6" style="top: calc(50% + 332px); left: 168px; transform: translateY(-50%) rotate(-46.2deg); transform-origin: 40px center;" class="wheel-item absolute flex items-center gap-gutter-md text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
+          <div style="opacity: 0.33;" class="w-20 h-20 rounded-full shrink-0 ring-2 ring-light-surface-container-lowest dark:ring-dark-surface-container-lowest shadow-[0_6px_16px_rgba(25,28,35,0.16)] overflow-hidden bg-light-surface-container dark:bg-dark-surface-container">
+            <img src="images/image_6.png" alt="Live at Basin St. cover" class="w-full h-full object-cover">
+          </div>
+          <div class="flex flex-col min-w-0">
+            <span data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface truncate">Live at Basin St.</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">Album • Julian Mercer</span>
+          </div>
+        </button>
+
+      </div>
+    </main>
+
+    <!-- Mini-Player Footer: Track Title on Top, Background-Free Play/Pause + Thin Progress Bar + Repeat & Shuffle Controls -->
+    <footer aria-label="Mini player" class="relative z-20 bg-gradient-to-t from-light-surface dark:from-dark-surface via-light-surface/95 dark:via-dark-surface/95 to-transparent px-page-margin pt-gutter-md pb-gutter-lg flex flex-col gap-gutter-xs">
+      <div class="flex items-center justify-between gap-gutter-sm px-1">
+        <a id="mini-title" href="HomeWheelSearchPill-copy-d821e4.html" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary truncate transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded">Midnight Nocturne — Clara Vance</a>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm">
+        <button id="btn-mini-play" type="button" aria-label="Play or pause" aria-pressed="false" class="w-9 h-9 rounded-full text-light-on-surface dark:text-dark-on-surface hover:text-light-primary dark:hover:text-dark-primary inline-flex items-center justify-center shrink-0 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <span id="mini-play-icon" class="material-symbols-outlined text-xl" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_arrow</span>
+        </button>
+
+        <div id="mini-progress-track" role="slider" tabindex="0" aria-label="Playback progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="42" class="relative flex-1 h-5 flex items-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-full">
+          <!-- Single-line track -->
+          <div class="w-full h-0.5 bg-light-outline-variant/45 dark:bg-dark-outline-variant/45 rounded-full overflow-visible relative">
+            <div id="mini-progress-fill" class="h-full bg-light-primary/80 dark:bg-dark-primary/80 rounded-full relative" style="width: 42%;">
+              <span aria-hidden="true" class="absolute top-1/2 right-0 -translate-y-1/2 translate-x-1/2 w-1.5 h-1.5 rounded-full bg-light-primary dark:bg-dark-primary shadow-[0_0_8px_rgba(26,115,232,0.95)]"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-xs shrink-0">
+          <button id="btn-mini-repeat" type="button" data-repeat-mode="off" aria-label="Repeat: off" aria-pressed="false" title="Repeat: Off" class="w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary inline-flex items-center justify-center shrink-0 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span id="mini-repeat-icon" class="material-symbols-outlined text-xl" aria-hidden="true">repeat</span>
+          </button>
+          <button id="btn-mini-shuffle" type="button" aria-label="Toggle shuffle" aria-pressed="false" class="w-8 h-8 rounded-full text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-primary dark:hover:text-dark-primary inline-flex items-center justify-center shrink-0 transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent">
+            <span class="material-symbols-outlined text-xl" aria-hidden="true">shuffle</span>
+          </button>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <script data-stitch-original-script="5dbb9ed8ceac136a===../../images/cover_nocturne.jpg|||f82351e74355775f===../../images/cover_cedar.jpg|||65d8e57803990a39===../../images/cover_amber.jpg|||b840b249be1d55a3===../../images/cover_harbor.jpg|||5dbb9ed8ceac136a===../../images/cover_nocturne.jpg|||8968a923dcd37b49===../../images/artist_clara.jpg|||65d8e57803990a39===../../images/cover_amber.jpg|||f82351e74355775f===../../images/cover_cedar.jpg|||08890a1ced15b072===../../images/artist_julian.jpg">
+    (function () {
+      const RECENTLY_PLAYED = [
+        { type: "track", title: "Midnight Nocturne", subtitle: "Track • Clara Vance", cover: "https://lh3.googleusercontent.com/aida/ALJJyrDy5JKmIvQxbm4Vgxtf2Vvqo80jdgFRh1uUvzUhFXFL51Z2qPuOHaNZF4JYxD-8GpMLCxW9T7097OJQ4xt40unx_9oCxOR1ezwclQ6jm2xkLN1EmIQ2VvH05ix5cYFTXQNxxB2wyEcoT7JKxi8cTwJ8GN87iHRuKFbBprQEEaoXygfEuuUe635I5ZxBs6sAAETEmPASS9QDAkpbhfi3jeflENUjaUfIALmQvmmul4yeFqa0vJSHPZPdqw" },
+        { type: "album", title: "Cedar Sessions", subtitle: "Album • Julian Mercer", cover: "https://lh3.googleusercontent.com/aida/ALJJyrCR0zlzs5Y-Ni3pXlkgbjOLvVcUSSg1dXjuyO6WcnAICZ32aOrZD5owwFG_MGI-QIWe85Uk8EVXk3ExKj0u3qxWVyHeMS4rt1ExUPsKCrcU48i22KA7rpGT9gMHNNxEsNQkoEDxEG413tHNFgQmTQms6NnF4YLJiok0QMTcdW8MM4YKmfuk_G4vfrEAJH8NzzV6fKCownLt33YjinvKs2oq6Pubm5Atrl7Co-JpsuVeh6-ONhQ" },
+        { type: "artist", title: "Elena Rostova", subtitle: "Artist • 5 albums", cover: "https://lh3.googleusercontent.com/aida/ALJJyrCyGUZTUiKQyBgUuRUtpeijHMt-MazxHmlbScRKIFinpjQeo4Mh7vh0393XGidfjqyqvQeVdadWdBBs8vhj11v6usKkp_hbfHaY0xt-2sR2sPb0QrbmPbW7gJT6XRp0KU51nzPWHLtsHCpzN7kPGOj4ZkKeiFpRvCcJKnaBFym_cvy7XcDNoV7O2Aqhv3bj06jR-maP2O7OQjgrcwTm6OfxNL6o5ZLHdjpPqgW9AzxDblAEbUgV" },
+        { type: "track", title: "Harbor Mist", subtitle: "Track • Soren Kjeldsen", cover: "https://lh3.googleusercontent.com/aida/ALJJyrA7SSGVD_G6oS8LS98RlhHWPqrYfwyAxa4AR6I3GW-z0oHi9yOKLkj1Y5OJCgiCApgbZfSwfxn4TaydraIfm2cRnvZNoK7V3Ek1mutehMXcg0O681sEUhQNoPV-OrmNnnyfPoyW3DmkcfkeVK5VmccVHgo4FVYfJKBLbn2zZXFlnxjqTbF-1FrqDeMe3rzwitvc0hpEjT2kD--itUwYS2QVg38DPkz9-7jeIAILNcE2bNxJZo8wig" },
+        { type: "album", title: "Nocturnes in Blue", subtitle: "Album • Clara Vance", cover: "https://lh3.googleusercontent.com/aida/ALJJyrDy5JKmIvQxbm4Vgxtf2Vvqo80jdgFRh1uUvzUhFXFL51Z2qPuOHaNZF4JYxD-8GpMLCxW9T7097OJQ4xt40unx_9oCxOR1ezwclQ6jm2xkLN1EmIQ2VvH05ix5cYFTXQNxxB2wyEcoT7JKxi8cTwJ8GN87iHRuKFbBprQEEaoXygfEuuUe635I5ZxBs6sAAETEmPASS9QDAkpbhfi3jeflENUjaUfIALmQvmmul4yeFqa0vJSHPZPdqw" },
+        { type: "artist", title: "Clara Vance", subtitle: "Artist • 4 albums", cover: "https://lh3.googleusercontent.com/aida/ALJJyrCgo1OdkYDNyfFenD-pPvLgpSDVLnXAjXFaE_y8Q_rdGNP-uUqZSR4FEUxPmMLWalTdVBoiUywm8pPEUHil2l62mUmbG0AL06S2-c_6xI0yyv9izhCX4DvZWKT9R_VV_IH_S52T3nBP_f7jKEbX3jHGq_PAmZzV-aPql-YcnRXHIMo6vxIQyc9nlyYCnh5I1gSZTlXKK6drRFbYM83MOTmd8rkl1OHLmxZZR7hHE36bm_G8DYM7fA" },
+        { type: "track", title: "Amber Glass", subtitle: "Track • Elena Rostova", cover: "https://lh3.googleusercontent.com/aida/ALJJyrCyGUZTUiKQyBgUuRUtpeijHMt-MazxHmlbScRKIFinpjQeo4Mh7vh0393XGidfjqyqvQeVdadWdBBs8vhj11v6usKkp_hbfHaY0xt-2sR2sPb0QrbmPbW7gJT6XRp0KU51nzPWHLtsHCpzN7kPGOj4ZkKeiFpRvCcJKnaBFym_cvy7XcDNoV7O2Aqhv3bj06jR-maP2O7OQjgrcwTm6OfxNL6o5ZLHdjpPqgW9AzxDblAEbUgV" },
+        { type: "album", title: "Live at Basin St.", subtitle: "Album • Julian Mercer", cover: "https://lh3.googleusercontent.com/aida/ALJJyrCR0zlzs5Y-Ni3pXlkgbjOLvVcUSSg1dXjuyO6WcnAICZ32aOrZD5owwFG_MGI-QIWe85Uk8EVXk3ExKj0u3qxWVyHeMS4rt1ExUPsKCrcU48i22KA7rpGT9gMHNNxEsNQkoEDxEG413tHNFgQmTQms6NnF4YLJiok0QMTcdW8MM4YKmfuk_G4vfrEAJH8NzzV6fKCownLt33YjinvKs2oq6Pubm5Atrl7Co-JpsuVeh6-ONhQ" },
+        { type: "artist", title: "Julian Mercer", subtitle: "Artist • 4 albums", cover: "https://lh3.googleusercontent.com/aida/ALJJyrBQniKLbozQsDGSNgV1UjhxN9KemWHh7c6pZozviYZx_vY4VjLd9KpwpulB97hdoLsWJUJMXVDHuALFCrfUFnPuJhL4g5BmSMo6R-BxR2GwmcEqIp8_OA-GT21W6J_ZxeXEpRm2WqZbPv8LtKLp2LFF5iG3VHxnV_3qilqh0C7CpJ0pj3FmYisPdNztM_ECChl-pwySjMnMlBP4ZwK5XVOWd7TlBBHsy7tgfB8fhOT2g4awZlJXjkI" }
+      ];
+
+      let centerIndex = 4;
+      let currentOffset = 4;
+      let targetOffset = 4;
+      let rafId = null;
+      let snapTimer = null;
+      const SLOT_OFFSETS = [-3, -2, -1, 1, 2, 3];
+      const WHEEL_RADIUS = 460;
+      const STEP_DEG = 15.4;
+      const LEFT_BASE = 26;
+
+      const wheelStage = document.getElementById("wheel-stage");
+      const wheelActivePill = document.getElementById("wheel-active-pill");
+      const slotEls = Array.from(document.querySelectorAll(".wheel-item"));
+      const activeCover = document.getElementById("active-cover");
+      const activeTitle = document.getElementById("active-title");
+      const activeSubtitle = document.getElementById("active-subtitle");
+      const pillActionBtn = document.getElementById("btn-pill-action");
+      const pillActionIcon = document.getElementById("pill-action-icon");
+      let activePlayingItemTitle = null;
+      let shufflingArtistTitle = null;
+      const ARTIST_SAMPLE_TRACKS = {
+        "Elena Rostova": ["Amber Glass", "Stillness & Tape"],
+        "Clara Vance": ["Midnight Nocturne", "Evening Preludes"],
+        "Julian Mercer": ["Cedar Groove", "Basin Street Blues"]
+      };
+
+      // Hidden-at-rest orbital item for slot 0 so the outgoing center item glides smoothly along the arc
+      let centerGhostEl = null;
+      if (wheelStage && slotEls.length > 0) {
+        centerGhostEl = slotEls[0].cloneNode(true);
+        centerGhostEl.removeAttribute("data-slot");
+        centerGhostEl.setAttribute("aria-hidden", "true");
+        centerGhostEl.tabIndex = -1;
+        centerGhostEl.style.opacity = "0";
+        centerGhostEl.style.pointerEvents = "none";
+        wheelStage.insertBefore(centerGhostEl, wheelActivePill);
+      }
+
+      function getItem(offset) {
+        const idx = ((centerIndex + offset) % RECENTLY_PLAYED.length + RECENTLY_PLAYED.length) % RECENTLY_PLAYED.length;
+        return RECENTLY_PLAYED[idx];
+      }
+
+      function renderPillActionState(item) {
+        if (!pillActionBtn || !pillActionIcon || !item) return;
+        let isActive = false;
+        if (item.type === "artist") {
+          pillActionIcon.textContent = "shuffle";
+          pillActionIcon.style.fontVariationSettings = "";
+          isActive = isPlaying && shufflingArtistTitle === item.title;
+          pillActionBtn.setAttribute("aria-label", "Shuffle " + item.title + " tracks");
+          pillActionBtn.title = "Shuffle tracks";
+        } else {
+          isActive = isPlaying && activePlayingItemTitle === item.title;
+          pillActionIcon.textContent = isActive ? "pause" : "play_arrow";
+          pillActionIcon.style.fontVariationSettings = "'FILL' 1";
+          pillActionBtn.setAttribute("aria-label", (isActive ? "Pause " : "Play ") + item.title);
+          pillActionBtn.title = "Play / Pause";
+        }
+        pillActionBtn.setAttribute("aria-pressed", String(isActive));
+        if (isActive) {
+          pillActionBtn.classList.remove("bg-light-surface-container", "dark:bg-dark-surface-container", "text-light-on-surface", "dark:text-dark-on-surface");
+          pillActionBtn.classList.add("bg-light-primary", "dark:bg-dark-primary", "text-light-on-primary", "dark:text-dark-on-primary");
+        } else {
+          pillActionBtn.classList.add("bg-light-surface-container", "dark:bg-dark-surface-container", "text-light-on-surface", "dark:text-dark-on-surface");
+          pillActionBtn.classList.remove("bg-light-primary", "dark:bg-dark-primary", "text-light-on-primary", "dark:text-dark-on-primary");
+        }
+      }
+
+      function populateSlotNode(el, item) {
+        if (!el || !item) return;
+        const img = el.querySelector("img");
+        const title = el.querySelector('[data-design-text-token="title-md"]');
+        const sub = el.querySelector('[data-design-text-token="body-sm"]');
+        if (img) {
+          img.src = item.cover;
+          img.alt = item.title + " cover";
+        }
+        if (title) title.textContent = item.title;
+        if (sub) sub.textContent = item.subtitle;
+      }
+
+      function opacityForSlot(s) {
+        const absS = Math.abs(s);
+        if (absS <= 1) return 1 - 0.15 * absS;
+        if (absS <= 2) return 0.85 - 0.25 * (absS - 1);
+        if (absS <= 3) return 0.60 - 0.27 * (absS - 2);
+        return Math.max(0, 0.33 - 0.33 * (absS - 3));
+      }
+
+      function positionWheelNode(el, s) {
+        const deg = -s * STEP_DEG;
+        const rad = (deg * Math.PI) / 180;
+        const dy = -WHEEL_RADIUS * Math.sin(rad);
+        const left = LEFT_BASE + WHEEL_RADIUS * (1 - Math.cos(rad));
+        el.style.top = "calc(50% + " + dy.toFixed(2) + "px)";
+        el.style.left = left.toFixed(2) + "px";
+        el.style.transform = "translateY(-50%) rotate(" + deg.toFixed(2) + "deg)";
+        const thumb = el.firstElementChild;
+        if (thumb) {
+          thumb.style.opacity = opacityForSlot(s).toFixed(3);
+        }
+      }
+
+      function layoutOrbitalArc(frac) {
+        if (Math.abs(frac) < 0.0005) {
+          const REST = [
+            { dy: -332, left: 168, deg: 46.2, op: 0.33 },
+            { dy: -236, left: 91, deg: 30.8, op: 0.6 },
+            { dy: -122, left: 43, deg: 15.4, op: 0.85 },
+            { dy: 122, left: 43, deg: -15.4, op: 0.85 },
+            { dy: 236, left: 91, deg: -30.8, op: 0.6 },
+            { dy: 332, left: 168, deg: -46.2, op: 0.33 }
+          ];
+          slotEls.forEach(function (el, i) {
+            const r = REST[i];
+            el.style.top = "calc(50% + " + r.dy + "px)";
+            el.style.left = r.left + "px";
+            el.style.transform = "translateY(-50%) rotate(" + r.deg + "deg)";
+            el.style.opacity = "1";
+            if (el.firstElementChild) el.firstElementChild.style.opacity = String(r.op);
+          });
+          if (centerGhostEl) {
+            centerGhostEl.style.opacity = "0";
+          }
+          if (wheelActivePill) {
+            wheelActivePill.style.opacity = "1";
+            wheelActivePill.style.transform = "translateY(-50%)";
+          }
+          return;
+        }
+
+        slotEls.forEach(function (el, i) {
+          const s = SLOT_OFFSETS[i] - frac;
+          positionWheelNode(el, s);
+          const fadeNearCenter = Math.min(1, Math.abs(s) * 1.6);
+          el.style.opacity = Math.abs(s) > 3.6 ? String(Math.max(0, 1 - (Math.abs(s) - 3.6) * 2.5)) : String(fadeNearCenter);
+        });
+
+        if (centerGhostEl) {
+          const s0 = -frac;
+          positionWheelNode(centerGhostEl, s0);
+          const ghostOpacity = Math.min(1, Math.abs(frac) * 2.2);
+          centerGhostEl.style.opacity = ghostOpacity.toFixed(3);
+        }
+
+        if (wheelActivePill) {
+          const pillOpacity = Math.max(0, 1 - Math.abs(frac) * 1.85);
+          const pillDy = -frac * 26;
+          wheelActivePill.style.opacity = pillOpacity.toFixed(3);
+          wheelActivePill.style.transform = "translateY(calc(-50% + " + pillDy.toFixed(2) + "px))";
+        }
+      }
+
+      function renderWheel() {
+        slotEls.forEach(function (el, i) {
+          populateSlotNode(el, getItem(SLOT_OFFSETS[i]));
+        });
+
+        const center = getItem(0);
+        if (centerGhostEl) {
+          populateSlotNode(centerGhostEl, center);
+        }
+        if (activeCover) {
+          activeCover.src = center.cover;
+          activeCover.alt = center.title + (center.type === "artist" ? " portrait" : " cover");
+        }
+        if (activeTitle) activeTitle.textContent = center.title;
+        if (activeSubtitle) activeSubtitle.textContent = center.subtitle;
+        if (wheelActivePill) {
+          wheelActivePill.setAttribute("aria-label", "Open " + center.title);
+        }
+        renderPillActionState(center);
+      }
+
+      function tickWheelAnimation() {
+        const diff = targetOffset - currentOffset;
+        if (Math.abs(diff) < 0.0015) {
+          currentOffset = targetOffset;
+          const rounded = Math.round(currentOffset);
+          const nextIdx = ((rounded % RECENTLY_PLAYED.length) + RECENTLY_PLAYED.length) % RECENTLY_PLAYED.length;
+          if (nextIdx !== centerIndex) {
+            centerIndex = nextIdx;
+            renderWheel();
+          }
+          layoutOrbitalArc(0);
+          rafId = null;
+          return;
+        }
+
+        currentOffset += diff * 0.32;
+        const rounded = Math.round(currentOffset);
+        const nextIdx = ((rounded % RECENTLY_PLAYED.length) + RECENTLY_PLAYED.length) % RECENTLY_PLAYED.length;
+        if (nextIdx !== centerIndex) {
+          centerIndex = nextIdx;
+          renderWheel();
+        }
+        const frac = currentOffset - rounded;
+        layoutOrbitalArc(frac);
+        rafId = requestAnimationFrame(tickWheelAnimation);
+      }
+
+      function startWheelAnimation() {
+        if (!rafId) {
+          rafId = requestAnimationFrame(tickWheelAnimation);
+        }
+      }
+
+      function scheduleWheelSnap() {
+        if (snapTimer) clearTimeout(snapTimer);
+        snapTimer = setTimeout(function () {
+          targetOffset = Math.round(targetOffset);
+          startWheelAnimation();
+        }, 120);
+      }
+
+      function playOrToggleActiveItem(center) {
+        if (!center) return;
+        const miniTitleEl = document.getElementById("mini-title");
+        if (center.type === "artist") {
+          const tracks = ARTIST_SAMPLE_TRACKS[center.title] || ["Top Track"];
+          const randomTrack = tracks[Math.floor(Math.random() * tracks.length)];
+          shufflingArtistTitle = center.title;
+          activePlayingItemTitle = null;
+          if (miniTitleEl) {
+            miniTitleEl.textContent = randomTrack + " — " + center.title;
+          }
+          if (miniShuffleBtn) {
+            miniShuffleBtn.setAttribute("aria-pressed", "true");
+            miniShuffleBtn.classList.remove("text-light-on-surface-variant", "dark:text-dark-on-surface-variant");
+            miniShuffleBtn.classList.add("text-light-primary", "dark:text-dark-primary");
+          }
+          isPlaying = true;
+          setProgress(12);
+        } else {
+          const artistName = center.subtitle.split(" • ")[1] || "";
+          if (isPlaying && activePlayingItemTitle === center.title) {
+            isPlaying = false;
+          } else {
+            activePlayingItemTitle = center.title;
+            shufflingArtistTitle = null;
+            isPlaying = true;
+            if (miniTitleEl) {
+              miniTitleEl.textContent = artistName ? (center.title + " — " + artistName) : center.title;
+            }
+          }
+        }
+        renderPillActionState(center);
+        renderPlayState();
+        if (playTimer) {
+          clearInterval(playTimer);
+          playTimer = null;
+        }
+        if (isPlaying) {
+          playTimer = setInterval(function () {
+            setProgress(progressPct >= 100 ? 0 : progressPct + 0.5);
+          }, 300);
+        }
+      }
+
+      function openActiveItem() {
+        const center = getItem(0);
+        if (!center) return;
+        if (center.type === "artist") {
+          window.location.href = "../artist-detail/ArtistDetail.html?artist=" + encodeURIComponent(center.title);
+        } else if (center.type === "album") {
+          window.location.href = "../album-detail/AlbumDetail.html?album=" + encodeURIComponent(center.title);
+        } else {
+          playOrToggleActiveItem(center);
+        }
+      }
+
+      if (pillActionBtn) {
+        pillActionBtn.addEventListener("click", function (e) {
+          e.stopPropagation();
+          playOrToggleActiveItem(getItem(0));
+        });
+      }
+
+      if (wheelActivePill) {
+        wheelActivePill.addEventListener("click", function (e) {
+          if (e.target.closest("#btn-pill-action")) return;
+          openActiveItem();
+        });
+        wheelActivePill.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openActiveItem();
+          }
+        });
+      }
+
+      slotEls.forEach(function (el, i) {
+        el.addEventListener("click", function () {
+          targetOffset = Math.round(currentOffset) + SLOT_OFFSETS[i];
+          startWheelAnimation();
+        });
+      });
+
+      if (wheelStage) {
+        wheelStage.addEventListener("wheel", function (e) {
+          e.preventDefault();
+          targetOffset += e.deltaY * 0.0032;
+          startWheelAnimation();
+          scheduleWheelSnap();
+        }, { passive: false });
+
+        let isDragging = false;
+        let lastY = 0;
+        let dragMoved = false;
+
+        wheelStage.addEventListener("pointerdown", function (e) {
+          if (e.target.closest("#btn-pill-action")) return;
+          isDragging = true;
+          dragMoved = false;
+          lastY = e.clientY;
+          if (snapTimer) clearTimeout(snapTimer);
+        });
+
+        window.addEventListener("pointermove", function (e) {
+          if (!isDragging) return;
+          const dy = e.clientY - lastY;
+          if (Math.abs(dy) > 3) dragMoved = true;
+          lastY = e.clientY;
+          targetOffset -= dy / 96;
+          startWheelAnimation();
+        });
+
+        function endWheelDrag() {
+          if (!isDragging) return;
+          isDragging = false;
+          if (dragMoved) {
+            targetOffset = Math.round(targetOffset);
+            startWheelAnimation();
+          }
+        }
+        window.addEventListener("pointerup", endWheelDrag);
+        window.addEventListener("pointercancel", endWheelDrag);
+
+        wheelStage.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            targetOffset = Math.round(targetOffset) + 1;
+            startWheelAnimation();
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            targetOffset = Math.round(targetOffset) - 1;
+            startWheelAnimation();
+          }
+        });
+      }
+
+      // Mini-Player Play/Pause, Progress Bar, Repeat & Shuffle
+      const miniPlayBtn = document.getElementById("btn-mini-play");
+      const miniPlayIcon = document.getElementById("mini-play-icon");
+      const miniProgressTrack = document.getElementById("mini-progress-track");
+      const miniProgressFill = document.getElementById("mini-progress-fill");
+      const miniRepeatBtn = document.getElementById("btn-mini-repeat");
+      const miniRepeatIcon = document.getElementById("mini-repeat-icon");
+      const miniShuffleBtn = document.getElementById("btn-mini-shuffle");
+      let isPlaying = false;
+      let progressPct = 42;
+      let playTimer = null;
+      const REPEAT_MODES = ["off", "all", "one"];
+      let repeatModeIndex = 0;
+
+      function renderRepeatState() {
+        if (!miniRepeatBtn || !miniRepeatIcon) return;
+        const mode = REPEAT_MODES[repeatModeIndex];
+        miniRepeatBtn.setAttribute("data-repeat-mode", mode);
+        if (mode === "off") {
+          miniRepeatIcon.textContent = "repeat";
+          miniRepeatBtn.setAttribute("aria-pressed", "false");
+          miniRepeatBtn.setAttribute("aria-label", "Repeat: off");
+          miniRepeatBtn.title = "Repeat: Off";
+          miniRepeatBtn.classList.add("text-light-on-surface-variant", "dark:text-dark-on-surface-variant");
+          miniRepeatBtn.classList.remove("text-light-primary", "dark:text-dark-primary");
+        } else if (mode === "all") {
+          miniRepeatIcon.textContent = "repeat";
+          miniRepeatBtn.setAttribute("aria-pressed", "true");
+          miniRepeatBtn.setAttribute("aria-label", "Repeat: all");
+          miniRepeatBtn.title = "Repeat All";
+          miniRepeatBtn.classList.remove("text-light-on-surface-variant", "dark:text-dark-on-surface-variant");
+          miniRepeatBtn.classList.add("text-light-primary", "dark:text-dark-primary");
+        } else {
+          miniRepeatIcon.textContent = "repeat_one";
+          miniRepeatBtn.setAttribute("aria-pressed", "true");
+          miniRepeatBtn.setAttribute("aria-label", "Repeat: one");
+          miniRepeatBtn.title = "Repeat One";
+          miniRepeatBtn.classList.remove("text-light-on-surface-variant", "dark:text-dark-on-surface-variant");
+          miniRepeatBtn.classList.add("text-light-primary", "dark:text-dark-primary");
+        }
+      }
+
+      if (miniRepeatBtn) {
+        miniRepeatBtn.addEventListener("click", function () {
+          repeatModeIndex = (repeatModeIndex + 1) % REPEAT_MODES.length;
+          renderRepeatState();
+        });
+      }
+
+      function bindToggleButton(btn) {
+        if (!btn) return;
+        btn.addEventListener("click", function () {
+          const active = btn.getAttribute("aria-pressed") === "true";
+          const next = !active;
+          btn.setAttribute("aria-pressed", String(next));
+          if (next) {
+            btn.classList.remove("text-light-on-surface-variant", "dark:text-dark-on-surface-variant");
+            btn.classList.add("text-light-primary", "dark:text-dark-primary");
+          } else {
+            btn.classList.add("text-light-on-surface-variant", "dark:text-dark-on-surface-variant");
+            btn.classList.remove("text-light-primary", "dark:text-dark-primary");
+          }
+        });
+      }
+      bindToggleButton(miniShuffleBtn);
+
+      function setProgress(pct) {
+        progressPct = Math.max(0, Math.min(100, pct));
+        if (miniProgressFill) miniProgressFill.style.width = progressPct.toFixed(1) + "%";
+        if (miniProgressTrack) miniProgressTrack.setAttribute("aria-valuenow", String(Math.round(progressPct)));
+      }
+
+      function renderPlayState() {
+        if (!miniPlayBtn || !miniPlayIcon) return;
+        miniPlayBtn.setAttribute("aria-pressed", String(isPlaying));
+        miniPlayIcon.textContent = isPlaying ? "pause" : "play_arrow";
+      }
+
+      if (miniPlayBtn) {
+        miniPlayBtn.addEventListener("click", function () {
+          isPlaying = !isPlaying;
+          renderPlayState();
+          if (playTimer) {
+            clearInterval(playTimer);
+            playTimer = null;
+          }
+          if (isPlaying) {
+            playTimer = setInterval(function () {
+              setProgress(progressPct >= 100 ? 0 : progressPct + 0.5);
+            }, 300);
+          }
+        });
+      }
+
+      if (miniProgressTrack) {
+        function updateFromPointer(clientX) {
+          const rect = miniProgressTrack.getBoundingClientRect();
+          if (rect.width <= 0) return;
+          setProgress(((clientX - rect.left) / rect.width) * 100);
+        }
+        let scrubbing = false;
+        miniProgressTrack.addEventListener("pointerdown", function (e) {
+          scrubbing = true;
+          updateFromPointer(e.clientX);
+        });
+        window.addEventListener("pointermove", function (e) {
+          if (scrubbing) updateFromPointer(e.clientX);
+        });
+        window.addEventListener("pointerup", function () { scrubbing = false; });
+        miniProgressTrack.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowRight") {
+            e.preventDefault();
+            setProgress(progressPct + 5);
+          } else if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            setProgress(progressPct - 5);
+          }
+        });
+      }
+
+      const PLAYER_STATE_KEY = "gramophone_player_state";
+      const syncTitleEl = document.getElementById("mini-title");
+      const syncPlayBtn = document.getElementById("btn-mini-play");
+      const syncProgressTrack = document.getElementById("mini-progress-track");
+      const syncProgressFill = document.getElementById("mini-progress-fill");
+      const syncRepeatBtn = document.getElementById("btn-mini-repeat");
+      const syncShuffleBtn = document.getElementById("btn-mini-shuffle");
+
+      function saveSharedPlayerState() {
+        try {
+          localStorage.setItem(PLAYER_STATE_KEY, JSON.stringify({
+            title: syncTitleEl ? syncTitleEl.textContent : "",
+            isPlaying: syncPlayBtn ? syncPlayBtn.getAttribute("aria-pressed") === "true" : false,
+            progressPct: syncProgressFill ? (parseFloat(syncProgressFill.style.width) || 0) : 42,
+            repeatMode: syncRepeatBtn ? (syncRepeatBtn.getAttribute("data-repeat-mode") || "off") : "off",
+            isShuffle: syncShuffleBtn ? syncShuffleBtn.getAttribute("aria-pressed") === "true" : false
+          }));
+        } catch (err) {}
+      }
+
+      try {
+        const raw = localStorage.getItem(PLAYER_STATE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved.title && syncTitleEl) syncTitleEl.textContent = saved.title;
+          if (typeof saved.progressPct === "number" && typeof setProgress === "function") setProgress(saved.progressPct);
+          if (saved.repeatMode && typeof REPEAT_MODES !== "undefined" && typeof renderRepeatState === "function") {
+            const idx = REPEAT_MODES.indexOf(saved.repeatMode);
+            if (idx !== -1) {
+              repeatModeIndex = idx;
+              renderRepeatState();
+            }
+          }
+          if (typeof saved.isShuffle === "boolean" && syncShuffleBtn) {
+            syncShuffleBtn.setAttribute("aria-pressed", String(saved.isShuffle));
+            syncShuffleBtn.classList.toggle("text-light-primary", saved.isShuffle);
+            syncShuffleBtn.classList.toggle("dark:text-dark-primary", saved.isShuffle);
+            syncShuffleBtn.classList.toggle("text-light-on-surface-variant", !saved.isShuffle);
+            syncShuffleBtn.classList.toggle("dark:text-dark-on-surface-variant", !saved.isShuffle);
+          }
+          if (saved.isPlaying && syncPlayBtn && syncPlayBtn.getAttribute("aria-pressed") !== "true") {
+            syncPlayBtn.click();
+          }
+        }
+      } catch (err) {}
+
+      if (syncTitleEl) {
+        new MutationObserver(saveSharedPlayerState).observe(syncTitleEl, { childList: true, characterData: true, subtree: true });
+      }
+      [syncPlayBtn, syncProgressTrack, syncRepeatBtn, syncShuffleBtn].forEach(function (el) {
+        if (el) el.addEventListener("click", function () { setTimeout(saveSharedPlayerState, 0); });
+      });
+      window.addEventListener("pagehide", saveSharedPlayerState);
+
+      renderWheel();
+      layoutOrbitalArc(0);
+    })();
+  </script>
+
+
+</body></html>

@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" width="512" height="512">
+  <!-- Android Adaptive Icon Foreground: 108x108dp viewport, 72x72dp safe zone (r <= 36 around 54,54) -->
+  <defs>
+    <!-- Transparent cutout mask for the notehead gap and stem/flag clearance -->
+    <mask id="note-clearance-mask">
+      <rect x="0" y="0" width="108" height="108" fill="#FFFFFF" />
+      <!-- Circular gap around notehead (disc center 52,57, r=10.6) -->
+      <circle cx="52" cy="57" r="10.6" fill="#000000" />
+      <!-- Stem & flag clearance outline -->
+      <path
+        d="M57.5,57 L57.5,24.5 L72.5,35.5 C77.5,39.2 78.2,46.2 74.2,51.2 C73.1,52.6 71.8,53.4 71.2,53.6 C72.2,50.8 72.1,46.8 70.0,44.0 C68.0,41.3 64.5,39.8 61.5,39.2 L61.5,57 Z"
+        fill="#000000"
+        stroke="#000000"
+        stroke-width="3.2"
+        stroke-linejoin="round"
+        stroke-linecap="round"
+      />
+    </mask>
+  </defs>
+
+  <!-- Dark Navy Grooved Vinyl Disc (masked for clean transparent note separation) -->
+  <g id="vinyl-disc" mask="url(#note-clearance-mask)">
+    <circle cx="52" cy="57" r="24" fill="#002E68" />
+    <!-- Three bold rounded-cap concentric Chromium Blue arcs over the dark navy circle -->
+    <!-- Outer arc (r = 20.4): from ~10 o'clock (225 deg) counter-clockwise through bottom to ~4 o'clock (25 deg) -->
+    <path
+      d="M 37.6 42.6 A 20.4 20.4 0 1 0 70.5 65.6"
+      fill="none"
+      stroke="#1A73E8"
+      stroke-width="1.9"
+      stroke-linecap="round"
+    />
+    <!-- Middle arc (r = 16.9): from ~10:30 (245 deg) counter-clockwise through bottom to ~4:30 (45 deg) -->
+    <path
+      d="M 44.9 41.7 A 16.9 16.9 0 1 0 64.0 69.0"
+      fill="none"
+      stroke="#1A73E8"
+      stroke-width="1.9"
+      stroke-linecap="round"
+    />
+    <!-- Inner arc (r = 13.4): from ~11 o'clock (265 deg) counter-clockwise through bottom to ~5 o'clock (65 deg) -->
+    <path
+      d="M 50.8 43.7 A 13.4 13.4 0 1 0 57.7 69.1"
+      fill="none"
+      stroke="#1A73E8"
+      stroke-width="1.9"
+      stroke-linecap="round"
+    />
+  </g>
+
+  <!-- Bright Chromium Blue Eighth-Note with Transparent Spindle Hole -->
+  <g id="chromium-note">
+    <path
+      fill="#1A73E8"
+      fill-rule="evenodd"
+      d="M 52,48.5 A 8.5,8.5 0 1,0 60.5,57 L 60.5,39.2 C 64.2,39.8 68.0,41.3 70.0,44.0 C 72.1,46.8 72.2,50.8 71.2,53.6 C 74.6,51.2 76.8,46.5 75.8,41.5 C 74.8,36.6 70.6,33.2 66.2,30.2 L 57.5,24.5 L 57.5,50.4 A 8.5,8.5 0 0,0 52,48.5 Z M 52,55.0 A 2.0,2.0 0 1,1 52,59.0 A 2.0,2.0 0 1,1 52,55.0 Z"
+    />
+  </g>
+</svg>
