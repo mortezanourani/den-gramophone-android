@@ -82,23 +82,14 @@ class GoogleAuthManager(context: Context) {
             return
         }
 
-        val clientId = run {
-            val resId = appContext.resources.getIdentifier(
-                "default_web_client_id",
-                "string",
-                appContext.packageName,
-            )
-            if (resId != 0) {
-                appContext.getString(resId).takeIf { it.isNotBlank() }
-            } else {
-                null
-            }
-        } ?: run {
-            Log.e(TAG, "Missing default_web_client_id: enable Google Sign-In in Firebase Console and refresh google-services.json")
+        val clientId = try {
+            appContext.getString(R.string.default_web_client_id)
+        } catch (e: Exception) {
+            Log.e(TAG, "Missing default_web_client_id resource", e)
             _state.update {
                 it.copy(
                     isLoading = false,
-                    errorMessage = appContext.getString(R.string.settings_drive_missing_oauth),
+                    errorMessage = appContext.getString(R.string.settings_drive_auth_failed),
                 )
             }
             return
