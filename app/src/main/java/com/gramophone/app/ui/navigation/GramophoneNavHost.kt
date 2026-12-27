@@ -7,6 +7,7 @@ import android.os.Build
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -63,6 +64,22 @@ fun GramophoneApp(
     val hasAudioPermission by viewModel.hasAudioPermission.collectAsStateWithLifecycle()
     val hasNotificationPermission by viewModel.hasNotificationPermission.collectAsStateWithLifecycle()
     val googleAuthState by viewModel.googleAuthState.collectAsStateWithLifecycle()
+    val driveTrackCount by viewModel.driveTrackCount.collectAsStateWithLifecycle()
+    val driveAuthPendingIntent by viewModel.driveAuthPendingIntent.collectAsStateWithLifecycle()
+
+    val driveAuthLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartIntentSenderForResult(),
+    ) { result ->
+        viewModel.handleDriveAuthorizationResult(result.data)
+    }
+
+    LaunchedEffect(driveAuthPendingIntent) {
+        val pendingIntent = driveAuthPendingIntent ?: return@LaunchedEffect
+        viewModel.consumeDriveAuthPendingIntent()
+        runCatching {
+            driveAuthLauncher.launch(IntentSenderRequest.Builder(pendingIntent.intentSender).build())
+        }
+    }
 
     LaunchedEffect(googleAuthState.errorMessage) {
         val message = googleAuthState.errorMessage ?: return@LaunchedEffect
@@ -311,6 +328,7 @@ fun GramophoneApp(
                             isDriveAuthLoading = googleAuthState.isLoading,
                             driveUserName = googleAuthState.displayName,
                             driveUserEmail = googleAuthState.email,
+                            driveTrackCount = driveTrackCount,
                             onDriveAuthClick = {
                                 if (!googleAuthState.isLoading) {
                                     if (googleAuthState.isSignedIn) {

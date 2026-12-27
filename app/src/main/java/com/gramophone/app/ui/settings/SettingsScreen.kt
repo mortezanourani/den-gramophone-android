@@ -69,6 +69,7 @@ fun SettingsScreen(
     isDriveAuthLoading: Boolean,
     driveUserName: String?,
     driveUserEmail: String?,
+    driveTrackCount: Int,
     onDriveAuthClick: () -> Unit,
     onThemeModeChange: (ThemeMode) -> Unit,
     onRequestAudioAccess: () -> Unit,
@@ -116,8 +117,10 @@ fun SettingsScreen(
     val driveConnectedLabel = stringResource(R.string.settings_drive_connected)
     val driveSubtitleDisconnected = stringResource(R.string.settings_drive_subtitle_disconnected)
     val driveSubtitleSigningIn = stringResource(R.string.settings_drive_subtitle_signing_in)
+    val driveSubtitleTracks = stringResource(R.string.settings_drive_subtitle_connected_tracks, driveTrackCount)
     val driveSubtitle = when {
         isDriveAuthLoading -> driveSubtitleSigningIn
+        isDriveConnected && driveTrackCount > 0 -> " • $driveSubtitleTracks"
         isDriveConnected && !driveUserEmail.isNullOrBlank() -> " • $driveUserEmail"
         isDriveConnected -> ""
         else -> driveSubtitleDisconnected
