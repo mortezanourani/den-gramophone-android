@@ -3,7 +3,118 @@
     <string name="app_name">Gramophone</string>
     <string name="start_tagline">Enjoy the melody in your den</string>
     <string name="start_logo_content_description">Gramophone vinyl disc and music note logo</string>
-    <string name="start_open_home_description">Open Gramophone</string>
+    <string name="start_open_home">Open library</string>
+
+    <!-- Navigation & Header -->
+    <string name="cd_back">Back</string>
+    <string name="cd_dismiss_now_playing">Dismiss Now Playing</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_open_home">Gramophone home</string>
+
+    <!-- Screen Titles -->
+    <string name="title_albums">Albums</string>
+    <string name="title_artists">Artists</string>
+    <string name="title_recently_played">Recently Played</string>
+    <string name="title_recently_added">Recently Added</string>
+    <string name="title_now_playing">Now Playing</string>
+    <string name="title_settings">Settings</string>
+
+    <!-- Home Menu Items -->
+    <string name="home_albums_title">Albums</string>
+    <string name="home_albums_subtitle">Browse collections</string>
+    <string name="home_artists_title">Artists</string>
+    <string name="home_artists_subtitle">Explore creators</string>
+    <string name="home_recently_played_title">Recently Played</string>
+    <string name="home_recently_played_subtitle">Resume listening</string>
+    <string name="home_recently_added_title">Recently Added</string>
+    <string name="home_recently_added_subtitle">Fresh in library</string>
+    <string name="home_search_title">Search</string>
+    <string name="home_search_subtitle">Find tracks &amp; artists</string>
+
+    <!-- Search Overlay -->
+    <string name="search_placeholder">Search tracks, albums, artists</string>
+    <string name="search_clear">Clear search</string>
+    <string name="search_close">Close search</string>
+    <string name="search_scope_all">All</string>
+    <string name="search_scope_tracks">Tracks</string>
+    <string name="search_scope_albums">Albums</string>
+    <string name="search_scope_artists">Artists</string>
+    <string name="search_empty_title">No matches found</string>
+    <string name="search_empty_subtitle">Try another song, album, or artist name.</string>
+
+    <!-- Mini-Player & Playback -->
+    <string name="mini_player_idle">Nothing playing</string>
+    <string name="cd_open_now_playing">Open Now Playing</string>
+    <string name="cd_play">Play</string>
+    <string name="cd_pause">Pause</string>
+    <string name="cd_shuffle">Toggle shuffle</string>
+    <string name="cd_repeat_off">Repeat off</string>
+    <string name="cd_repeat_all">Repeat all</string>
+    <string name="cd_repeat_one">Repeat one</string>
+    <string name="cd_seek_bar">Playback progress</string>
+    <string name="cd_queue_actions">Queue actions</string>
+    <string name="cd_shuffle_artist">Shuffle artist</string>
+
+    <!-- Queue Menu Actions -->
+    <string name="action_go_to_album">Go to album</string>
+    <string name="action_go_to_artist">Go to artist</string>
+    <string name="action_remove_from_queue">Remove from queue</string>
+
+    <!-- Permission & Empty States -->
+    <string name="permission_title">Access local audio</string>
+    <string name="permission_body">Allow Gramophone to read audio files on device to browse albums, artists, and tracks.</string>
+    <string name="action_grant_access">Grant audio access</string>
+    <string name="action_open_app_settings">Open settings</string>
+    <string name="action_rescan">Rescan library</string>
+    <string name="empty_library_title">No audio files found</string>
+    <string name="empty_library_body">Add local FLAC, WAV, or MP3 files on device, then rescan your library.</string>
+    <string name="empty_albums_title">No albums yet</string>
+    <string name="empty_artists_title">No artists yet</string>
+    <string name="empty_recently_played_title">Nothing played yet</string>
+    <string name="empty_recently_played_body">Play a track or album to see it appear here.</string>
+    <string name="empty_recently_added_title">No recently added items</string>
+    <string name="empty_queue_title">Queue is empty</string>
+    <string name="empty_queue_body">Select a track or album to start listening.</string>
+    <string name="empty_album_tracks_title">No tracks in this album</string>
+    <string name="empty_artist_releases_title">No releases for this artist</string>
+
+    <!-- Metadata formats -->
+    <string name="format_track_count">%1$d tracks</string>
+    <string name="format_track_count_single">1 track</string>
+    <string name="format_album_count">%1$d albums</string>
+    <string name="format_album_count_single">1 album</string>
+    <string name="format_single_count">%1$d singles</string>
+    <string name="format_single_count_single">1 single</string>
+    <string name="format_album_subtitle">%1$s • %2$s</string>
+    <string name="format_artist_subtitle">%1$s • %2$s</string>
+    <string name="label_album">Album</string>
+    <string name="label_artist">Artist</string>
+    <string name="label_track">Track</string>
+    <string name="label_single">Single</string>
+    <string name="unknown_artist">Unknown Artist</string>
+    <string name="unknown_album">Unknown Album</string>
+
+    <!-- Settings -->
+    <string name="settings_rescan_title">Rescan library</string>
+    <string name="settings_rescan_status_ready">%1$d tracks • %2$d albums</string>
+    <string name="settings_rescan_status_scanning">Scanning on device…</string>
+    <string name="settings_notifications_title">Notifications</string>
+    <string name="settings_notifications_allowed">Allowed • Playback controls</string>
+    <string name="settings_notifications_denied">Not allowed • Tap to enable</string>
+    <string name="settings_theme_title">Theme</string>
+    <string name="settings_theme_subtitle_light">Light mode active</string>
+    <string name="settings_theme_subtitle_dark">Dark mode active</string>
+    <string name="settings_theme_subtitle_system">System default active</string>
+    <string name="settings_file_access_title">File access</string>
+    <string name="settings_file_access_allowed">Allowed • On device audio</string>
+    <string name="settings_file_access_denied">Denied • Tap to allow</string>
+    <string name="settings_about_title">About Gramophone</string>
+    <string name="settings_about_subtitle">Version 1.0.0 • Media3 ExoPlayer</string>
+    <string name="settings_about_dialog_body">A tactile, local-file music player powered by Media3 ExoPlayer and Material 3 Chromium Blue theming.\n\nLibrary on device: %1$d tracks, %2$d albums, %3$d artists.</string>
+    <string name="theme_dialog_title">Choose theme</string>
+    <string name="action_close">Close</string>
+
+    <!-- Theme Mode labels -->
     <string name="theme_mode_section_label">Appearance</string>
     <string name="theme_mode_light">Light</string>
     <string name="theme_mode_dark">Dark</string>

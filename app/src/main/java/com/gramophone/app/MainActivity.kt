@@ -11,25 +11,22 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.gramophone.app.data.preferences.DataStoreThemePreferencesRepository
 import com.gramophone.app.data.preferences.ThemeMode
-import com.gramophone.app.ui.start.StartScreen
+import com.gramophone.app.ui.GramophoneViewModel
+import com.gramophone.app.ui.navigation.GramophoneApp
 import com.gramophone.app.ui.theme.GramophoneTheme
 import com.gramophone.app.ui.theme.ThemeUiState
-import com.gramophone.app.ui.theme.ThemeViewModel
 
 class MainActivity : ComponentActivity() {
 
-    private val themeViewModel: ThemeViewModel by viewModels {
-        ThemeViewModel.Factory(DataStoreThemePreferencesRepository(applicationContext))
-    }
+    private val viewModel: GramophoneViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         setContent {
-            val themeUiState by themeViewModel.uiState.collectAsStateWithLifecycle()
+            val themeUiState by viewModel.themeUiState.collectAsStateWithLifecycle()
 
             when (val state = themeUiState) {
                 is ThemeUiState.Loading -> {
@@ -41,13 +38,19 @@ class MainActivity : ComponentActivity() {
                 }
                 is ThemeUiState.Success -> {
                     GramophoneTheme(themeMode = state.themeMode) {
-                        StartScreen(
+                        GramophoneApp(
+                            viewModel = viewModel,
                             themeMode = state.themeMode,
-                            onThemeModeChange = themeViewModel::setThemeMode,
                         )
                     }
                 }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Refresh permission state when returning from system Settings
+        viewModel.refreshPermissionsAndScan()
     }
 }
