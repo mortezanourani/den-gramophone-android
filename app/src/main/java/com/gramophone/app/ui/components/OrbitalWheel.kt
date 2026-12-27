@@ -34,6 +34,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -128,9 +129,10 @@ data class OrbitalWheelItem(
  *
  * Rules enforced:
  * - Accepts a dynamic list of ANY size (0..N items).
- * - Displays at most 7 pills visible along the arc (-3..+3 around center).
- * - Fewer than 7 items keep the exact same arc spacing/angle with NO placeholders or duplicates.
- * - More than 7 items slide through a bounded window from index 0 to items.lastIndex.
+ * - Infinite circular rotation in both directions for lists of 2 or more items:
+ *   last items appear seamlessly before the first item, and scrolling never stops at either end.
+ * - Displays at most 7 distinct pills visible along the arc (-3..+3 around center) at rest.
+ * - Fewer than 7 items keep the exact same arc spacing/angle with NO placeholders or duplicates at rest.
  */
 @Composable
 fun OrbitalWheel(
@@ -154,42 +156,79 @@ fun OrbitalWheel(
         return
     }
 
+    val count = items.size
     val lastIndex = items.lastIndex
+    val isInfinite = count >= 2
     val clampedInitial = initialIndex.coerceIn(0, lastIndex).toFloat()
     val scrollOffset = remember { Animatable(clampedInitial) }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
 
-    // Keep offset strictly in bounds if the list shrinks or grows dynamically (e.g. queue removal)
-    LaunchedEffect(lastIndex) {
-        val current = scrollOffset.value
-        val clamped = current.coerceIn(0f, lastIndex.toFloat())
-        if (current != clamped) {
-            scrollOffset.snapTo(clamped)
+    val animateToVirtual: (Int) -> Unit = { targetVirtual ->
+        val wrappedIndex = positiveMod(targetVirtual, count)
+        scope.launch {
+            scrollOffset.animateTo(
+                targetValue = targetVirtual.toFloat(),
+                animationSpec = spring(
+                    dampingRatio = 0.82f,
+                    stiffness = Spring.StiffnessMedium,
+                ),
+            )
+            // Keep virtual float offset bounded near 0 after long infinite spinning for float precision
+            if (isInfinite && abs(targetVirtual) > count * 100) {
+                scrollOffset.snapTo(wrappedIndex.toFloat())
+            }
+            onFocusedIndexChanged?.invoke(wrappedIndex)
         }
-        onFocusedIndexChanged?.invoke(clamped.roundToInt().coerceIn(0, lastIndex))
     }
 
-    // Smoothly focus when caller requests a specific index (e.g. switching tracks or initial load)
-    LaunchedEffect(focusedIndexOverride, lastIndex) {
+    // Keep single-item wheels centered and re-emit wrapped focused index when list size changes
+    LaunchedEffect(count) {
+        if (!isInfinite && scrollOffset.value != 0f) {
+            scrollOffset.snapTo(0f)
+        }
+        onFocusedIndexChanged?.invoke(positiveMod(scrollOffset.value.roundToInt(), count))
+    }
+
+    // Smoothly focus using the shortest circular path when caller requests a specific index
+    LaunchedEffect(focusedIndexOverride, count) {
         if (focusedIndexOverride != null) {
-            val target = focusedIndexOverride.coerceIn(0, lastIndex).toFloat()
-            if (abs(scrollOffset.value - target) > 0.01f) {
-                scrollOffset.animateTo(
-                    targetValue = target,
-                    animationSpec = spring(
-                        dampingRatio = 0.85f,
-                        stiffness = Spring.StiffnessMediumLow,
-                    ),
-                )
+            val targetReal = positiveMod(focusedIndexOverride, count)
+            if (!isInfinite) {
+                if (abs(scrollOffset.value) > 0.01f) {
+                    scrollOffset.animateTo(
+                        targetValue = 0f,
+                        animationSpec = spring(
+                            dampingRatio = 0.85f,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
+                    )
+                }
+            } else {
+                val currentVirtual = scrollOffset.value.roundToInt()
+                val delta = shortestCircularDelta(currentVirtual, targetReal, count)
+                val targetVirtual = (currentVirtual + delta).toFloat()
+                if (abs(scrollOffset.value - targetVirtual) > 0.01f) {
+                    scrollOffset.animateTo(
+                        targetValue = targetVirtual,
+                        animationSpec = spring(
+                            dampingRatio = 0.85f,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
+                    )
+                    if (abs(targetVirtual) > count * 100) {
+                        scrollOffset.snapTo(targetReal.toFloat())
+                    }
+                }
             }
         }
     }
 
-    val centeredIndex by remember(lastIndex) {
-        derivedStateOf {
-            scrollOffset.value.roundToInt().coerceIn(0, lastIndex)
-        }
+    val virtualCenter by remember {
+        derivedStateOf { scrollOffset.value.roundToInt() }
+    }
+    val centeredIndex by remember(count) {
+        derivedStateOf { positiveMod(virtualCenter, count) }
     }
 
     val radiusPx = with(density) { WHEEL_RADIUS.toPx() }
@@ -201,7 +240,7 @@ fun OrbitalWheel(
             .fillMaxSize()
             .clipToBounds()
             .testTag("orbital_wheel")
-            .pointerInput(lastIndex, dragScalePx) {
+            .pointerInput(count, dragScalePx) {
                 val velocityTracker = VelocityTracker()
                 detectVerticalDragGestures(
                     onDragStart = {
@@ -212,39 +251,26 @@ fun OrbitalWheel(
                         change.consume()
                         velocityTracker.addPosition(change.uptimeMillis, change.position)
                         val deltaItems = -dragAmount / dragScalePx
-                        val next = (scrollOffset.value + deltaItems)
-                            .coerceIn(-0.22f, lastIndex + 0.22f)
+                        val next = if (isInfinite) {
+                            scrollOffset.value + deltaItems
+                        } else {
+                            (scrollOffset.value + deltaItems).coerceIn(-0.18f, 0.18f)
+                        }
                         scope.launch { scrollOffset.snapTo(next) }
                     },
                     onDragEnd = {
+                        if (!isInfinite) {
+                            animateToVirtual(0)
+                            return@detectVerticalDragGestures
+                        }
                         val velocityY = velocityTracker.calculateVelocity().y
                         val momentumItems = (-velocityY / 1600f).coerceIn(-3.5f, 3.5f)
-                        val target = (scrollOffset.value + momentumItems)
-                            .roundToInt()
-                            .coerceIn(0, lastIndex)
-                        scope.launch {
-                            scrollOffset.animateTo(
-                                targetValue = target.toFloat(),
-                                animationSpec = spring(
-                                    dampingRatio = 0.82f,
-                                    stiffness = Spring.StiffnessMedium,
-                                ),
-                            )
-                            onFocusedIndexChanged?.invoke(target)
-                        }
+                        val targetVirtual = (scrollOffset.value + momentumItems).roundToInt()
+                        animateToVirtual(targetVirtual)
                     },
                     onDragCancel = {
-                        val target = scrollOffset.value.roundToInt().coerceIn(0, lastIndex)
-                        scope.launch {
-                            scrollOffset.animateTo(
-                                targetValue = target.toFloat(),
-                                animationSpec = spring(
-                                    dampingRatio = 0.82f,
-                                    stiffness = Spring.StiffnessMedium,
-                                ),
-                            )
-                            onFocusedIndexChanged?.invoke(target)
-                        }
+                        val targetVirtual = if (isInfinite) scrollOffset.value.roundToInt() else 0
+                        animateToVirtual(targetVirtual)
                     },
                 )
             },
@@ -252,19 +278,23 @@ fun OrbitalWheel(
         val stageHeightPx = with(density) { maxHeight.toPx() }
         val centerYPx = stageHeightPx / 2f
         val activeItem = items.getOrNull(centeredIndex)
-        val frac = scrollOffset.value - centeredIndex
+        val frac = scrollOffset.value - virtualCenter
         val activePillOpacity = (1f - abs(frac) * 1.85f).coerceIn(0f, 1f)
         val activePillDyPx = with(density) { (-frac * 26f).dp.toPx() }
 
-        // Render curved orbital items strictly within [-MAX_VISIBLE_SIDE..+MAX_VISIBLE_SIDE]
-        val minVisible = (centeredIndex - MAX_VISIBLE_SIDE).coerceAtLeast(0)
-        val maxVisible = (centeredIndex + MAX_VISIBLE_SIDE).coerceAtMost(lastIndex)
+        // Determine resting distinct window: up to 7 items, no duplicates at rest for N < 7
+        val visibleCount = count.coerceAtMost(MAX_VISIBLE_SIDE * 2 + 1)
+        val minRestOffset = -((visibleCount - 1) / 2)
+        val maxRestOffset = minRestOffset + visibleCount - 1
+        val loopStart = if (isInfinite) virtualCenter + minRestOffset - 1 else 0
+        val loopEnd = if (isInfinite) virtualCenter + maxRestOffset + 1 else 0
 
-        for (index in minVisible..maxVisible) {
-            val item = items[index]
-            val slot = index - scrollOffset.value
+        for (virtualIndex in loopStart..loopEnd) {
+            val realIndex = positiveMod(virtualIndex, count)
+            val item = items[realIndex]
+            val slot = virtualIndex - scrollOffset.value
             val absSlot = abs(slot)
-            if (absSlot > MAX_VISIBLE_SIDE + 0.55f) continue
+            if (isInfinite && (slot < minRestOffset - 1f || slot > maxRestOffset + 1f)) continue
 
             val rad = Math.toRadians(slot * STEP_DEG)
             val xPx = baseXPx + radiusPx * (1.0 - cos(rad)).toFloat()
@@ -272,9 +302,16 @@ fun OrbitalWheel(
             // Positive tilt (clockwise) above center, negative tilt (CCW) below center
             val rotationDeg = -(slot * STEP_DEG).toFloat()
 
-            val baseOpacity = opacityForSlot(slot)
+            val wrapFade = if (!isInfinite) {
+                1f
+            } else when {
+                slot < minRestOffset -> (slot - (minRestOffset - 1f)).coerceIn(0f, 1f)
+                slot > maxRestOffset -> ((maxRestOffset + 1f) - slot).coerceIn(0f, 1f)
+                else -> 1f
+            }
+            val baseOpacity = opacityForSlot(slot) * wrapFade
             // Smoothly fade the centered ghost out while the elevated active pill is visible
-            val nearCenterFactor = if (index == centeredIndex) {
+            val nearCenterFactor = if (virtualIndex == virtualCenter) {
                 (abs(frac) * 2.2f).coerceIn(0f, 1f)
             } else {
                 1f
@@ -282,26 +319,21 @@ fun OrbitalWheel(
             val itemOpacity = (baseOpacity * nearCenterFactor).coerceIn(0f, 1f)
 
             if (itemOpacity > 0.01f) {
-                OrbitalInactiveRow(
-                    item = item,
-                    opacity = itemOpacity,
-                    centerX = xPx,
-                    centerY = yPx,
-                    rotationDeg = rotationDeg,
-                    onClick = {
-                        scope.launch {
-                            scrollOffset.animateTo(
-                                targetValue = index.toFloat(),
-                                animationSpec = spring(
-                                    dampingRatio = 0.85f,
-                                    stiffness = Spring.StiffnessMediumLow,
-                                ),
-                            )
-                            onFocusedIndexChanged?.invoke(index)
-                        }
-                    },
-                    modifier = Modifier.zIndex(10f - absSlot),
-                )
+                key(virtualIndex) {
+                    OrbitalInactiveRow(
+                        item = item,
+                        opacity = itemOpacity,
+                        centerX = xPx,
+                        centerY = yPx,
+                        rotationDeg = rotationDeg,
+                        onClick = {
+                            if (isInfinite) {
+                                animateToVirtual(virtualIndex)
+                            }
+                        },
+                        modifier = Modifier.zIndex(10f - absSlot),
+                    )
+                }
             }
         }
 
@@ -342,13 +374,28 @@ fun OrbitalWheel(
     }
 }
 
+private fun positiveMod(value: Int, size: Int): Int {
+    if (size <= 0) return 0
+    return ((value % size) + size) % size
+}
+
+private fun shortestCircularDelta(fromVirtual: Int, targetIndex: Int, size: Int): Int {
+    if (size <= 1) return 0
+    val fromMod = positiveMod(fromVirtual, size)
+    var diff = targetIndex - fromMod
+    if (diff > size / 2) diff -= size
+    else if (diff < -size / 2) diff += size
+    return diff
+}
+
 private fun opacityForSlot(slot: Float): Float {
     val absS = abs(slot)
     return when {
         absS <= 1f -> 1f - 0.15f * absS
         absS <= 2f -> 0.85f - 0.25f * (absS - 1f)
         absS <= 3f -> 0.60f - 0.27f * (absS - 2f)
-        else -> (0.33f - (absS - 3f) * 0.65f).coerceAtLeast(0f)
+        absS <= 4f -> (0.33f * (4f - absS)).coerceAtLeast(0f)
+        else -> 0f
     }
 }
 
