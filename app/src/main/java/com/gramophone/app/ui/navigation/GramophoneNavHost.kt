@@ -5,6 +5,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.fadeIn
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -60,6 +62,13 @@ fun GramophoneApp(
     val recentlyPlayed by viewModel.recentlyPlayedItems.collectAsStateWithLifecycle()
     val hasAudioPermission by viewModel.hasAudioPermission.collectAsStateWithLifecycle()
     val hasNotificationPermission by viewModel.hasNotificationPermission.collectAsStateWithLifecycle()
+    val googleAuthState by viewModel.googleAuthState.collectAsStateWithLifecycle()
+
+    LaunchedEffect(googleAuthState.errorMessage) {
+        val message = googleAuthState.errorMessage ?: return@LaunchedEffect
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        viewModel.clearAuthError()
+    }
 
     val audioPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -296,17 +305,22 @@ fun GramophoneApp(
                     composable<SettingsRoute> {
                         SettingsScreen(
                             themeMode = themeMode,
-                            library = library,
                             hasAudioPermission = hasAudioPermission,
                             hasNotificationPermission = hasNotificationPermission,
-                            onThemeModeChange = viewModel::setThemeMode,
-                            onRescanLibrary = {
-                                if (hasAudioPermission) {
-                                    viewModel.scanLibrary()
-                                } else {
-                                    requestAudioPermission()
+                            isDriveConnected = googleAuthState.isSignedIn,
+                            isDriveAuthLoading = googleAuthState.isLoading,
+                            driveUserName = googleAuthState.displayName,
+                            driveUserEmail = googleAuthState.email,
+                            onDriveAuthClick = {
+                                if (!googleAuthState.isLoading) {
+                                    if (googleAuthState.isSignedIn) {
+                                        viewModel.signOutGoogle()
+                                    } else {
+                                        viewModel.signInWithGoogle(context)
+                                    }
                                 }
                             },
+                            onThemeModeChange = viewModel::setThemeMode,
                             onRequestAudioAccess = {
                                 if (hasAudioPermission) {
                                     openAppSettings()

@@ -1,9 +1,12 @@
 package com.gramophone.app.ui
 
 import android.app.Application
+import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.gramophone.app.R
+import com.gramophone.app.data.auth.GoogleAuthManager
+import com.gramophone.app.data.auth.GoogleAuthState
 import com.gramophone.app.data.media.AudioPermissions
 import com.gramophone.app.data.media.MediaStoreScanner
 import com.gramophone.app.data.model.Album
@@ -33,6 +36,9 @@ class GramophoneViewModel(application: Application) : AndroidViewModel(applicati
     private val appContext = application.applicationContext
     private val preferencesRepository = DataStoreThemePreferencesRepository(appContext)
     private val mediaStoreScanner = MediaStoreScanner(appContext)
+    private val googleAuthManager = GoogleAuthManager(appContext)
+
+    val googleAuthState: StateFlow<GoogleAuthState> = googleAuthManager.state
 
     private val playbackController = PlaybackController(
         context = appContext,
@@ -201,7 +207,24 @@ class GramophoneViewModel(application: Application) : AndroidViewModel(applicati
             .take(40)
     }
 
+    fun signInWithGoogle(activityContext: Context) {
+        viewModelScope.launch {
+            googleAuthManager.signInWithGoogle(activityContext)
+        }
+    }
+
+    fun signOutGoogle() {
+        viewModelScope.launch {
+            googleAuthManager.signOut()
+        }
+    }
+
+    fun clearAuthError() {
+        googleAuthManager.clearError()
+    }
+
     override fun onCleared() {
+        googleAuthManager.release()
         playbackController.release()
         super.onCleared()
     }

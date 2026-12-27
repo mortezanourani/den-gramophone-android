@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
@@ -20,11 +19,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,7 +37,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.gramophone.app.R
 import com.gramophone.app.ui.theme.GramophoneTheme
-import com.gramophone.app.ui.theme.PillShape
+import kotlinx.coroutines.delay
 
 @Composable
 fun StartScreen(
@@ -46,6 +45,12 @@ fun StartScreen(
     modifier: Modifier = Modifier,
 ) {
     val isDark = GramophoneTheme.extendedColors.isDark
+
+    // Auto-advance smoothly from splash screen to Home screen
+    LaunchedEffect(Unit) {
+        delay(1_400L)
+        onOpenHome()
+    }
 
     Surface(
         modifier = modifier.fillMaxSize(),
@@ -63,12 +68,12 @@ fun StartScreen(
                 )
                 .padding(horizontal = 16.dp, vertical = 32.dp)
                 .testTag("start_screen"),
+            contentAlignment = Alignment.Center,
         ) {
             Column(
                 modifier = Modifier
                     .widthIn(max = 448.dp)
                     .fillMaxWidth()
-                    .align(Alignment.Center)
                     .testTag("start_hero_section"),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(24.dp),
@@ -80,7 +85,7 @@ fun StartScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        text = stringResource(R.string.app_name),
+                        text = stringResource(R.string.in_app_brand_name),
                         style = MaterialTheme.typography.displayMedium,
                         color = MaterialTheme.colorScheme.onSurface,
                         textAlign = TextAlign.Center,
@@ -96,21 +101,6 @@ fun StartScreen(
                             .testTag("start_tagline_text"),
                     )
                 }
-            }
-
-            FilledTonalButton(
-                onClick = onOpenHome,
-                shape = PillShape,
-                modifier = Modifier
-                    .align(Alignment.BottomCenter)
-                    .height(48.dp)
-                    .testTag("start_open_home_button"),
-            ) {
-                Text(
-                    text = stringResource(R.string.start_open_home),
-                    style = MaterialTheme.typography.labelLarge,
-                    modifier = Modifier.padding(horizontal = 12.dp),
-                )
             }
         }
     }

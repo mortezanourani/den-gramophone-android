@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Gramophone"
+rootProject.name = "Gramo"
 include(":app")

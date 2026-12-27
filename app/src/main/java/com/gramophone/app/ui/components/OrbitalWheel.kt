@@ -118,6 +118,9 @@ data class OrbitalWheelItem(
     val activeAccent: Boolean = false,
     val action: OrbitalAction? = null,
     val actionMenuContent: (@Composable (expanded: Boolean, onDismiss: () -> Unit) -> Unit)? = null,
+    val customTrailingContent: (@Composable () -> Unit)? = null,
+    val activePillContentOverride: (@Composable () -> Unit)? = null,
+    val activePillBottomOverlay: (@Composable () -> Unit)? = null,
 )
 
 /**
@@ -313,6 +316,28 @@ fun OrbitalWheel(
                     .align(Alignment.CenterStart)
                     .zIndex(30f),
             )
+
+            // Optional anchored dropdown directly beneath the active pill (used for Home inline search)
+            if (activeItem.activePillBottomOverlay != null) {
+                val halfActivePillPx = with(density) { (PILL_HEIGHT / 2f).toPx() }
+                val dropdownGapPx = with(density) { 8.dp.toPx() }
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .align(Alignment.TopStart)
+                        .padding(start = BASE_X + 48.dp, end = 16.dp)
+                        .offset {
+                            IntOffset(
+                                x = 0,
+                                y = (centerYPx + halfActivePillPx + dropdownGapPx + activePillDyPx).roundToInt(),
+                            )
+                        }
+                        .graphicsLayer { alpha = activePillOpacity }
+                        .zIndex(40f),
+                ) {
+                    activeItem.activePillBottomOverlay.invoke()
+                }
+            }
         }
     }
 }
@@ -472,72 +497,95 @@ private fun OrbitalActivePill(
                 size = ACTIVE_BADGE_SIZE,
             )
 
-            Column(
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 14.dp, end = if (item.action != null) 4.dp else 18.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                Text(
-                    text = item.title,
-                    style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                OrbitalSubtitleText(
-                    subtitle = item.subtitle,
-                    isMono = item.subtitleIsMono,
-                    prefix = item.subtitlePrefix,
-                    prefixColor = item.subtitlePrefixColor,
-                    maxLines = 1,
-                )
-            }
+            if (item.activePillContentOverride != null) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(start = 14.dp, end = 14.dp),
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    item.activePillContentOverride.invoke()
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .weight(1f)
+                        .padding(
+                            start = 14.dp,
+                            end = if (item.action != null || item.customTrailingContent != null) 4.dp else 18.dp,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    OrbitalSubtitleText(
+                        subtitle = item.subtitle,
+                        isMono = item.subtitleIsMono,
+                        prefix = item.subtitlePrefix,
+                        prefixColor = item.subtitlePrefixColor,
+                        maxLines = 1,
+                    )
+                }
 
-            item.action?.let { action ->
-                val hasMenu = item.actionMenuContent != null
-                val menuExpanded = remember(item.key) { androidx.compose.runtime.mutableStateOf(false) }
-
-                Box(modifier = Modifier.padding(end = 10.dp)) {
-                    val containerColor = when {
-                        action.isDestructive -> MaterialTheme.colorScheme.error
-                        action.isPrimary -> MaterialTheme.colorScheme.primary
-                        else -> MaterialTheme.colorScheme.surfaceContainerHigh
-                    }
-                    val iconTint = when {
-                        action.isDestructive -> MaterialTheme.colorScheme.onError
-                        action.isPrimary -> MaterialTheme.colorScheme.onPrimary
-                        else -> MaterialTheme.colorScheme.onSurface
-                    }
-
-                    IconButton(
-                        onClick = {
-                            if (hasMenu) {
-                                menuExpanded.value = true
-                            } else {
-                                action.onClick()
-                            }
-                        },
-                        modifier = Modifier.testTag(action.testTag),
+                if (item.customTrailingContent != null) {
+                    Box(
+                        modifier = Modifier.padding(end = 12.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        Surface(
-                            shape = CircleShape,
-                            color = containerColor,
-                            modifier = Modifier.size(40.dp),
-                        ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = action.icon,
-                                    contentDescription = action.contentDescription,
-                                    tint = iconTint,
-                                    modifier = Modifier.size(20.dp),
-                                )
+                        item.customTrailingContent.invoke()
+                    }
+                } else {
+                    item.action?.let { action ->
+                        val hasMenu = item.actionMenuContent != null
+                        val menuExpanded = remember(item.key) { androidx.compose.runtime.mutableStateOf(false) }
+
+                        Box(modifier = Modifier.padding(end = 10.dp)) {
+                            val containerColor = when {
+                                action.isDestructive -> MaterialTheme.colorScheme.error
+                                action.isPrimary -> MaterialTheme.colorScheme.primary
+                                else -> MaterialTheme.colorScheme.surfaceContainerHigh
+                            }
+                            val iconTint = when {
+                                action.isDestructive -> MaterialTheme.colorScheme.onError
+                                action.isPrimary -> MaterialTheme.colorScheme.onPrimary
+                                else -> MaterialTheme.colorScheme.onSurface
+                            }
+
+                            IconButton(
+                                onClick = {
+                                    if (hasMenu) {
+                                        menuExpanded.value = true
+                                    } else {
+                                        action.onClick()
+                                    }
+                                },
+                                modifier = Modifier.testTag(action.testTag),
+                            ) {
+                                Surface(
+                                    shape = CircleShape,
+                                    color = containerColor,
+                                    modifier = Modifier.size(40.dp),
+                                ) {
+                                    Box(contentAlignment = Alignment.Center) {
+                                        Icon(
+                                            imageVector = action.icon,
+                                            contentDescription = action.contentDescription,
+                                            tint = iconTint,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                }
+                            }
+
+                            item.actionMenuContent?.invoke(menuExpanded.value) {
+                                menuExpanded.value = false
                             }
                         }
-                    }
-
-                    item.actionMenuContent?.invoke(menuExpanded.value) {
-                        menuExpanded.value = false
                     }
                 }
             }

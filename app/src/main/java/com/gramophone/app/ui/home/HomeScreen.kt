@@ -1,26 +1,25 @@
 package com.gramophone.app.ui.home
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Album
@@ -30,15 +29,13 @@ import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,10 +44,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -61,19 +63,10 @@ import com.gramophone.app.data.model.LibrarySnapshot
 import com.gramophone.app.data.model.Track
 import com.gramophone.app.ui.components.GramophoneHeader
 import com.gramophone.app.ui.components.HeaderLeading
-import com.gramophone.app.ui.components.LibraryEmptyState
 import com.gramophone.app.ui.components.OrbitalAction
 import com.gramophone.app.ui.components.OrbitalBadge
 import com.gramophone.app.ui.components.OrbitalWheel
 import com.gramophone.app.ui.components.OrbitalWheelItem
-import com.gramophone.app.ui.theme.PillShape
-
-private enum class SearchScope(val labelRes: Int) {
-    ALL(R.string.search_scope_all),
-    TRACKS(R.string.search_scope_tracks),
-    ALBUMS(R.string.search_scope_albums),
-    ARTISTS(R.string.search_scope_artists),
-}
 
 private sealed interface SearchResultEntry {
     val key: String
@@ -117,7 +110,43 @@ fun HomeScreen(
     onTrackPlay: (Track) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var searchOpen by remember { mutableStateOf(false) }
+    var isPillSearchOpen by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    val searchFocusRequester = remember { FocusRequester() }
+
+    val collapseSearch: () -> Unit = {
+        isPillSearchOpen = false
+        searchQuery = ""
+    }
+
+    BackHandler(enabled = isPillSearchOpen) {
+        collapseSearch()
+    }
+
+    LaunchedEffect(isPillSearchOpen) {
+        if (isPillSearchOpen) {
+            runCatching { searchFocusRequester.requestFocus() }
+        }
+    }
+
+    val searchResults by remember(searchQuery, library) {
+        derivedStateOf {
+            val q = searchQuery.trim().lowercase()
+            val albums = library.albums
+                .filter { q.isEmpty() || it.title.lowercase().contains(q) || it.artist.lowercase().contains(q) }
+                .take(8)
+                .map { SearchResultEntry.AlbumResult(it) }
+            val artists = library.artists
+                .filter { q.isEmpty() || it.name.lowercase().contains(q) }
+                .take(8)
+                .map { SearchResultEntry.ArtistResult(it) }
+            val tracks = library.tracks
+                .filter { q.isEmpty() || it.title.lowercase().contains(q) || it.artist.lowercase().contains(q) || it.album.lowercase().contains(q) }
+                .take(12)
+                .map { SearchResultEntry.TrackResult(it) }
+            albums + artists + tracks
+        }
+    }
 
     val albumsTitle = stringResource(R.string.home_albums_title)
     val albumsSubtitle = stringResource(R.string.home_albums_subtitle)
@@ -129,6 +158,9 @@ fun HomeScreen(
     val recAddedSubtitle = stringResource(R.string.home_recently_added_subtitle)
     val searchTitle = stringResource(R.string.home_search_title)
     val searchSubtitle = stringResource(R.string.home_search_subtitle)
+    val searchPlaceholder = stringResource(R.string.search_placeholder)
+    val searchCloseCd = stringResource(R.string.search_close)
+    val searchEmptyTitle = stringResource(R.string.search_empty_title)
     val openCd = stringResource(R.string.cd_open_home)
 
     val wheelItems = remember(
@@ -137,6 +169,9 @@ fun HomeScreen(
         recPlayedTitle,
         recAddedTitle,
         searchTitle,
+        isPillSearchOpen,
+        searchQuery,
+        searchResults,
     ) {
         listOf(
             OrbitalWheelItem(
@@ -197,275 +232,243 @@ fun HomeScreen(
                 subtitle = searchSubtitle,
                 badge = OrbitalBadge.IconBadge(Icons.Rounded.Search),
                 activeAccent = true,
-                action = OrbitalAction(
-                    icon = Icons.Rounded.Search,
-                    contentDescription = searchTitle,
-                    testTag = "home_search_action",
-                    onClick = { searchOpen = true },
-                ),
-            ),
-        )
-    }
-
-    Box(modifier = modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            GramophoneHeader(
-                title = stringResource(R.string.app_name),
-                leading = HeaderLeading.HOME_LOGO,
-                onSettingsClick = onOpenSettings,
-            )
-
-            OrbitalWheel(
-                items = wheelItems,
-                initialIndex = 2, // Matches Home Screen/screen.png ("Recently Played" centered)
-                onActiveItemClick = { item, _ ->
-                    when (item.key) {
-                        "home_albums" -> onOpenAlbums()
-                        "home_artists" -> onOpenArtists()
-                        "home_recently_played" -> onOpenRecentlyPlayed()
-                        "home_recently_added" -> onOpenRecentlyAdded()
-                        "home_search" -> searchOpen = true
-                    }
-                },
-                modifier = Modifier.weight(1f),
-            )
-        }
-
-        AnimatedVisibility(
-            visible = searchOpen,
-            enter = fadeIn(),
-            exit = fadeOut(),
-        ) {
-            BackHandler(enabled = searchOpen) { searchOpen = false }
-            HomeSearchOverlay(
-                library = library,
-                onClose = { searchOpen = false },
-                onAlbumClick = { albumId ->
-                    searchOpen = false
-                    onAlbumClick(albumId)
-                },
-                onArtistClick = { artistId ->
-                    searchOpen = false
-                    onArtistClick(artistId)
-                },
-                onTrackClick = { track ->
-                    searchOpen = false
-                    onTrackPlay(track)
-                },
-            )
-        }
-    }
-}
-
-@Composable
-private fun HomeSearchOverlay(
-    library: LibrarySnapshot,
-    onClose: () -> Unit,
-    onAlbumClick: (Long) -> Unit,
-    onArtistClick: (Long) -> Unit,
-    onTrackClick: (Track) -> Unit,
-) {
-    var query by remember { mutableStateOf("") }
-    var scope by remember { mutableStateOf(SearchScope.ALL) }
-
-    val results by remember(query, scope, library) {
-        derivedStateOf {
-            val q = query.trim().lowercase()
-            val tracks = if (scope == SearchScope.ALL || scope == SearchScope.TRACKS) {
-                library.tracks
-                    .filter { q.isEmpty() || it.title.lowercase().contains(q) || it.artist.lowercase().contains(q) || it.album.lowercase().contains(q) }
-                    .take(25)
-                    .map { SearchResultEntry.TrackResult(it) }
-            } else emptyList()
-
-            val albums = if (scope == SearchScope.ALL || scope == SearchScope.ALBUMS) {
-                library.albums
-                    .filter { q.isEmpty() || it.title.lowercase().contains(q) || it.artist.lowercase().contains(q) }
-                    .take(20)
-                    .map { SearchResultEntry.AlbumResult(it) }
-            } else emptyList()
-
-            val artists = if (scope == SearchScope.ALL || scope == SearchScope.ARTISTS) {
-                library.artists
-                    .filter { q.isEmpty() || it.name.lowercase().contains(q) }
-                    .take(20)
-                    .map { SearchResultEntry.ArtistResult(it) }
-            } else emptyList()
-
-            albums + artists + tracks
-        }
-    }
-
-    Surface(
-        modifier = Modifier
-            .fillMaxSize()
-            .testTag("home_search_overlay"),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(top = 8.dp),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(stringResource(R.string.search_placeholder)) },
-                    singleLine = true,
-                    shape = PillShape,
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Search,
-                            contentDescription = null,
-                        )
-                    },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(
-                                onClick = { query = "" },
-                                modifier = Modifier.testTag("search_clear_button"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Close,
-                                    contentDescription = stringResource(R.string.search_clear),
-                                )
-                            }
-                        }
-                    },
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-                    ),
-                    modifier = Modifier
-                        .weight(1f)
-                        .testTag("search_input"),
-                )
-
-                IconButton(
-                    onClick = onClose,
-                    modifier = Modifier.testTag("search_close_button"),
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(R.string.search_close),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(SearchScope.entries) { item ->
-                    FilterChip(
-                        selected = scope == item,
-                        onClick = { scope = item },
-                        shape = PillShape,
-                        label = { Text(stringResource(item.labelRes)) },
-                        modifier = Modifier
-                            .height(48.dp)
-                            .testTag("search_scope_${item.name.lowercase()}"),
-                    )
-                }
-            }
-
-            if (results.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    LibraryEmptyState(
-                        title = stringResource(R.string.search_empty_title),
-                        subtitle = stringResource(R.string.search_empty_subtitle),
+                action = if (!isPillSearchOpen) {
+                    OrbitalAction(
                         icon = Icons.Rounded.Search,
+                        contentDescription = searchTitle,
+                        testTag = "home_search_action",
+                        onClick = { isPillSearchOpen = true },
                     )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxWidth(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    items(results, key = { it.key }) { result ->
-                        Surface(
-                            shape = PillShape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                } else null,
+                // Inline search input right inside the active pill (matching design/Home Screen/code.html)
+                activePillContentOverride = if (isPillSearchOpen) {
+                    {
+                        Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    when (result) {
-                                        is SearchResultEntry.AlbumResult -> onAlbumClick(result.album.id)
-                                        is SearchResultEntry.ArtistResult -> onArtistClick(result.artist.id)
-                                        is SearchResultEntry.TrackResult -> onTrackClick(result.track)
-                                    }
-                                }
-                                .testTag("search_result_${result.key}"),
+                                .testTag("home_inline_search_pill"),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 10.dp, vertical = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            Box(
+                                modifier = Modifier.weight(1f),
+                                contentAlignment = Alignment.CenterStart,
                             ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(44.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.surfaceContainerHigh),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    if (!result.artworkUri.isNullOrBlank()) {
-                                        AsyncImage(
-                                            model = result.artworkUri,
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
-                                            modifier = Modifier.fillMaxSize(),
-                                        )
-                                    } else {
-                                        Icon(
-                                            imageVector = when (result) {
-                                                is SearchResultEntry.AlbumResult -> Icons.Rounded.Album
-                                                is SearchResultEntry.ArtistResult -> Icons.Rounded.Person
-                                                is SearchResultEntry.TrackResult -> Icons.Rounded.MusicNote
-                                            },
-                                            contentDescription = null,
-                                            tint = MaterialTheme.colorScheme.primary,
-                                            modifier = Modifier.size(22.dp),
-                                        )
-                                    }
-                                }
-
-                                Column(modifier = Modifier.weight(1f)) {
+                                if (searchQuery.isEmpty()) {
                                     Text(
-                                        text = result.title,
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                    )
-                                    Text(
-                                        text = result.subtitle,
-                                        style = MaterialTheme.typography.bodySmall,
+                                        text = searchPlaceholder,
+                                        style = MaterialTheme.typography.bodyMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis,
                                     )
                                 }
+                                BasicTextField(
+                                    value = searchQuery,
+                                    onValueChange = { searchQuery = it },
+                                    singleLine = true,
+                                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    ),
+                                    cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                    keyboardActions = KeyboardActions(
+                                        onSearch = {
+                                            when (val first = searchResults.firstOrNull()) {
+                                                is SearchResultEntry.AlbumResult -> {
+                                                    collapseSearch()
+                                                    onAlbumClick(first.album.id)
+                                                }
+                                                is SearchResultEntry.ArtistResult -> {
+                                                    collapseSearch()
+                                                    onArtistClick(first.artist.id)
+                                                }
+                                                is SearchResultEntry.TrackResult -> {
+                                                    collapseSearch()
+                                                    onTrackPlay(first.track)
+                                                }
+                                                null -> Unit
+                                            }
+                                        },
+                                    ),
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .focusRequester(searchFocusRequester)
+                                        .testTag("pill_search_input"),
+                                )
                             }
+
+                            IconButton(
+                                onClick = collapseSearch,
+                                modifier = Modifier.testTag("pill_search_close"),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = searchCloseCd,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                            }
+                        }
+                    }
+                } else null,
+                // Compact floating results dropdown anchored directly below the active pill
+                activePillBottomOverlay = if (isPillSearchOpen) {
+                    {
+                        InlineSearchResultsCard(
+                            results = searchResults,
+                            emptyLabel = searchEmptyTitle,
+                            onAlbumClick = { albumId ->
+                                collapseSearch()
+                                onAlbumClick(albumId)
+                            },
+                            onArtistClick = { artistId ->
+                                collapseSearch()
+                                onArtistClick(artistId)
+                            },
+                            onTrackClick = { track ->
+                                collapseSearch()
+                                onTrackPlay(track)
+                            },
+                        )
+                    }
+                } else null,
+            ),
+        )
+    }
+
+    Column(modifier = modifier.fillMaxSize()) {
+        GramophoneHeader(
+            title = stringResource(R.string.in_app_brand_name),
+            leading = HeaderLeading.HOME_LOGO,
+            onSettingsClick = onOpenSettings,
+        )
+
+        OrbitalWheel(
+            items = wheelItems,
+            initialIndex = 2, // Matches Home Screen/screen.png ("Recently Played" centered)
+            onFocusedIndexChanged = { idx ->
+                if (isPillSearchOpen && idx != 4) {
+                    collapseSearch()
+                }
+            },
+            onActiveItemClick = { item, _ ->
+                when (item.key) {
+                    "home_albums" -> onOpenAlbums()
+                    "home_artists" -> onOpenArtists()
+                    "home_recently_played" -> onOpenRecentlyPlayed()
+                    "home_recently_added" -> onOpenRecentlyAdded()
+                    "home_search" -> isPillSearchOpen = true
+                }
+            },
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+@Composable
+private fun InlineSearchResultsCard(
+    results: List<SearchResultEntry>,
+    emptyLabel: String,
+    onAlbumClick: (Long) -> Unit,
+    onArtistClick: (Long) -> Unit,
+    onTrackClick: (Track) -> Unit,
+) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.96f),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 12.dp,
+                shape = RoundedCornerShape(16.dp),
+                ambientColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.14f),
+                spotColor = MaterialTheme.colorScheme.scrim.copy(alpha = 0.16f),
+            )
+            .testTag("pill_search_results"),
+    ) {
+        if (results.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Text(
+                    text = emptyLabel,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 208.dp)
+                    .padding(6.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                items(results, key = { it.key }) { result ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .clickable {
+                                when (result) {
+                                    is SearchResultEntry.AlbumResult -> onAlbumClick(result.album.id)
+                                    is SearchResultEntry.ArtistResult -> onArtistClick(result.artist.id)
+                                    is SearchResultEntry.TrackResult -> onTrackClick(result.track)
+                                }
+                            }
+                            .padding(horizontal = 8.dp, vertical = 6.dp)
+                            .testTag("pill_search_result_${result.key}"),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            if (!result.artworkUri.isNullOrBlank()) {
+                                AsyncImage(
+                                    model = result.artworkUri,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            } else {
+                                Icon(
+                                    imageVector = when (result) {
+                                        is SearchResultEntry.AlbumResult -> Icons.Rounded.Album
+                                        is SearchResultEntry.ArtistResult -> Icons.Rounded.Person
+                                        is SearchResultEntry.TrackResult -> Icons.Rounded.MusicNote
+                                    },
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = result.title,
+                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = result.subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
                 }
