@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Gramophone</string>
+    <string name="start_tagline">Enjoy the melody in your den</string>
+    <string name="start_logo_content_description">Gramophone vinyl disc and music note logo</string>
+    <string name="start_open_home_description">Open Gramophone</string>
+    <string name="theme_mode_section_label">Appearance</string>
+    <string name="theme_mode_light">Light</string>
+    <string name="theme_mode_dark">Dark</string>
+    <string name="theme_mode_system">System</string>
+    <string name="theme_mode_switch_description">Select %1$s theme</string>
+</resources>

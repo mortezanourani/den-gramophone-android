@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Dark Navy Grooved Vinyl Disc with transparent note clearance cutout -->
+    <group android:name="vinyl_disc">
+        <clip-path
+            android:name="note_clearance_mask"
+            android:pathData="M0,0 L108,0 L108,108 L0,108 Z M56.50,23.25 L56.25,23.50 L55.98,24.00 L55.90,24.50 L55.86,47.00 L55.75,47.09 L54.25,46.64 L52.75,46.43 L51.50,46.41 L50.00,46.59 L48.48,47.00 L47.25,47.52 L46.02,48.25 L45.00,49.04 L44.00,50.05 L43.09,51.25 L42.40,52.50 L41.91,53.75 L41.59,55.00 L41.41,56.50 L41.45,58.00 L41.70,59.50 L42.00,60.52 L42.40,61.50 L43.44,63.25 L44.77,64.75 L45.67,65.50 L46.50,66.06 L48.25,66.91 L49.25,67.24 L50.25,67.45 L51.50,67.59 L52.50,67.59 L54.50,67.30 L55.52,67.00 L56.50,66.60 L58.25,65.56 L59.73,64.25 L60.91,62.75 L61.82,61.00 L62.24,59.75 L62.53,58.25 L63.02,57.50 L63.10,57.00 L63.10,54.25 L63.10,41.50 L63.25,41.33 L65.00,42.04 L66.75,43.07 L68.12,44.25 L69.08,45.50 L69.48,46.25 L69.84,47.25 L70.08,48.25 L70.19,49.25 L70.15,51.00 L69.99,52.00 L69.64,53.25 L69.65,54.00 L69.88,54.50 L70.25,54.88 L70.75,55.13 L71.25,55.20 L71.75,55.10 L72.50,54.76 L73.31,54.25 L74.25,53.49 L75.61,52.00 L76.31,51.00 L76.89,50.00 L77.74,48.00 L78.22,46.00 L78.39,44.00 L78.34,43.00 L78.18,41.75 L77.63,39.75 L76.82,38.00 L75.61,36.25 L74.25,34.86 L58.50,23.25 L57.75,22.92 L56.95,23.00 Z" />
+
+        <path
+            android:name="disc_body"
+            android:fillColor="#002E68"
+            android:pathData="M52,33 A24,24 0 1,1 52,81 A24,24 0 1,1 52,33 Z" />
+
+        <!-- Three bold rounded-cap concentric Chromium Blue arcs -->
+        <path
+            android:name="groove_outer"
+            android:pathData="M37.6,42.6 A20.4,20.4 0 1,0 70.5,65.6"
+            android:strokeColor="#1A73E8"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="round" />
+
+        <path
+            android:name="groove_middle"
+            android:pathData="M44.9,41.7 A16.9,16.9 0 1,0 64.0,69.0"
+            android:strokeColor="#1A73E8"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="round" />
+
+        <path
+            android:name="groove_inner"
+            android:pathData="M50.8,43.7 A13.4,13.4 0 1,0 57.7,69.1"
+            android:strokeColor="#1A73E8"
+            android:strokeWidth="1.9"
+            android:strokeLineCap="round" />
+    </group>
+
+    <!-- Bright Chromium Blue Eighth-Note with Transparent Spindle Hole -->
+    <group android:name="chromium_note">
+        <path
+            android:name="note_shape"
+            android:fillColor="#1A73E8"
+            android:fillType="evenOdd"
+            android:pathData="M52,48.5 A8.5,8.5 0 1,0 60.5,57 L60.5,39.2 C64.2,39.8 68.0,41.3 70.0,44.0 C72.1,46.8 72.2,50.8 71.2,53.6 C74.6,51.2 76.8,46.5 75.8,41.5 C74.8,36.6 70.6,33.2 66.2,30.2 L57.5,24.5 L57.5,50.4 A8.5,8.5 0 0,0 52,48.5 Z M52,55.0 A2.0,2.0 0 1,1 52,59.0 A2.0,2.0 0 1,1 52,55.0 Z" />
+    </group>
+</vector>
