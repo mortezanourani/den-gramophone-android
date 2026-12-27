@@ -104,7 +104,12 @@ class GramophoneViewModel(application: Application) : AndroidViewModel(applicati
     val playbackState: StateFlow<PlaybackState> = playbackController.playbackState
 
     val recentlyAddedItems: StateFlow<List<MixedLibraryItem>> = library
-        .map { snapshot -> buildRecentlyAdded(snapshot) }
+        .map { snapshot ->
+            buildRecentlyAdded(
+                snapshot = snapshot,
+                unknownAlbum = appContext.getString(R.string.unknown_album),
+            )
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val recentlyPlayedItems: StateFlow<List<MixedLibraryItem>> = combine(
@@ -313,13 +318,28 @@ class GramophoneViewModel(application: Application) : AndroidViewModel(applicati
     fun cycleRepeatMode() = playbackController.cycleRepeatMode()
     fun toggleShuffle() = playbackController.toggleShuffle()
 
-    private fun buildRecentlyAdded(snapshot: LibrarySnapshot): List<MixedLibraryItem> {
-        val albumItems = snapshot.albums.map { MixedLibraryItem.AlbumItem(it, it.dateAddedSec) }
-        val artistItems = snapshot.artists.map { MixedLibraryItem.ArtistItem(it, it.latestDateAddedSec) }
-        val trackItems = snapshot.tracks.map { MixedLibraryItem.TrackItem(it, it.dateAddedSec) }
-        return (albumItems + artistItems + trackItems)
+    private fun buildRecentlyAdded(
+        snapshot: LibrarySnapshot,
+        unknownAlbum: String,
+    ): List<MixedLibraryItem> {
+        val albumItems = snapshot.albums
+            .filterNot { isNoAlbumName(it.title, unknownAlbum) }
+            .map { MixedLibraryItem.AlbumItem(it, it.dateAddedSec) }
+        val artistItems = snapshot.artists
+            .map { MixedLibraryItem.ArtistItem(it, it.latestDateAddedSec) }
+        val ungroupedTrackItems = snapshot.tracks
+            .filter { track -> track.albumId <= 0L || isNoAlbumName(track.album, unknownAlbum) }
+            .map { MixedLibraryItem.TrackItem(it, it.dateAddedSec) }
+        return (albumItems + artistItems + ungroupedTrackItems)
             .sortedByDescending { it.timestamp }
             .take(40)
+    }
+
+    private fun isNoAlbumName(albumName: String, unknownAlbum: String): Boolean {
+        val trimmed = albumName.trim()
+        return trimmed.isEmpty() ||
+            trimmed.equals("<unknown>", ignoreCase = true) ||
+            trimmed.equals(unknownAlbum, ignoreCase = true)
     }
 
     fun signInWithGoogle(activityContext: Context) {

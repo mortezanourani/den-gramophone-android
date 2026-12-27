@@ -204,8 +204,8 @@ private fun MixedOrbitalLibraryScreen(
         } else {
             OrbitalWheel(
                 items = wheelItems,
-                onActiveItemClick = { _, index ->
-                    when (val item = items.getOrNull(index)) {
+                onActiveItemClick = { wheelItem, _ ->
+                    when (val item = items.firstOrNull { it.key == wheelItem.key }) {
                         is MixedLibraryItem.AlbumItem -> onAlbumClick(item.album.id)
                         is MixedLibraryItem.ArtistItem -> onArtistClick(item.artist.id)
                         is MixedLibraryItem.TrackItem -> onPlayTrack(item.track)

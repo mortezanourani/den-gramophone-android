@@ -201,7 +201,7 @@ fun GramophoneApp(
 
                     composable<AlbumDetailRoute> { entry ->
                         val route = entry.toRoute<AlbumDetailRoute>()
-                        val album = viewModel.getAlbumById(route.albumId)
+                        val album = library.albums.firstOrNull { it.id == route.albumId }
                         AlbumDetailScreen(
                             album = album,
                             playbackState = playbackState,
@@ -236,7 +236,7 @@ fun GramophoneApp(
 
                     composable<ArtistDetailRoute> { entry ->
                         val route = entry.toRoute<ArtistDetailRoute>()
-                        val artist = viewModel.getArtistById(route.artistId)
+                        val artist = library.artists.firstOrNull { it.id == route.artistId }
                         val releases = viewModel.getArtistReleases(route.artistId)
                         ArtistDetailScreen(
                             artist = artist,
